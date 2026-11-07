@@ -1,29 +1,37 @@
-# Status do MeuRitmo
+# Status do MeuRitmo — 7 de novembro de 2026
 
-## Versão
+## Versão e ambientes
 
-**0.10.25** — frontend recuperado da publicação do piloto na Vercel em 6 de novembro de 2026. O pacote usa configuração Supabase separada dos HTMLs para excluir chaves do repositório. A versão 0.10.21 foi usada em um ambiente isolado para T104 e T105.
+Base funcional 0.10.25, com correções de segurança e recuperação de senha na versão candidata do PR #2. A incorporação no GitHub não aplica migrações nem configura Auth/SMTP na produção.
 
-## Pronto
+Homologação: https://meuritmo-seguranca-qa.vercel.app — Supabase `qcanceyfwzezvsoimvlc`.
+Piloto existente: https://meuritmo-piloto.vercel.app — Supabase `aecaolbmghqsjxzzhrml`. Nenhuma atualização dessa entrega foi publicada nele.
 
-- Visão, Agenda, Clientes, Serviços, Dinheiro, Fechamento, Resultados e Meu Negócio.
-- Cadastro com confirmação de e-mail e login já exercitados em contas de homologação.
-- Página pública por negócio e agenda interna com sincronização. A leitura direta dos registros operacionais foi conferida com as permissões das duas contas existentes.
-- Layout de Resultados com zoom de 200% aprovado pelo proprietário no T103.
-- Código do frontend, dependência identificada, instruções locais e esquema SQL inicial sem dados.
+## Concluído e validado
 
-## Pendências antes do piloto externo
+- Correção das seis declarações de políticas para `TO authenticated` no instalador; instalação em Supabase QA vazio.
+- Isolamento de leitura e gravação entre duas contas, tentativa de troca de dono recusada, gravação com revisão e conflitos, reserva concorrente e vínculo correto de cliente. Testes reais no QA e verificações locais, conforme relatórios.
+- Proteção de logos contra injeção, CSP/SRI e cabeçalhos, remoção de privilégios excessivos, limite de reservas públicas por negócio, migração e retorno de RPCs testados em isolamento. Essas proteções estão no QA, ainda não no piloto existente.
+- Cadastro/confirmacão/login do proprietário, primeiro acesso privado e vazio, reserva pública/login/logout no navegador móvel.
+- SMTP Gmail de testes configurado manualmente. Recuperação de senha com envio, recebimento, link, nova senha e login confirmados pelo proprietário. Modelo em português, botão e controles de mostrar/ocultar aceitos.
+- 23 regressões recuperadas, 16 verificações de esquema/RLS, 4 de imagem e 20 de segurança SQL, mais hashes CSP. Isso não é nova execução de todos os 106 cenários históricos.
+- Exportação/restauração dos dados de duas contas fictícias em banco PGlite separado; dados/revisões/isolamento preservados. Não cobre Auth gerenciado nem recuperação completa do Supabase.
+- Pacote reproduzível, com lista explícita, manifesto SHA-256 e instruções de atualização/retorno. Sem configuração local, senhas ou sessões.
 
-- Verificar cadastro com e-mail fora da equipe, remetente e limites de entrega. A recuperação de senha precisa de um fluxo validado. A revisão do frontend recuperado não encontrou chamada ao método de recuperação do Supabase.
-- Validar duas agendas públicas ponta a ponta, incluindo vínculo correto da reserva e rejeição de horário já ocupado.
-- Validar o primeiro uso no celular e a persistência do atendimento e do pagamento.
-- Validar backup e restauração em ambiente separado. O esquema inicial foi reconstruído a partir dos metadados de produção e ainda precisa ser aplicado e testado em um Supabase vazio.
-- Resolver hospedagem para o piloto com até 10 profissionais. A equipe está no Vercel Hobby e o Vercel Agent orientou usar Pro para esse formato de piloto. O Supabase está no Free.
-- Definir e implementar teste com prazo por negócio, assinatura e renovação. A proposta prevê consulta do histórico no estado de pagamento pendente e preservação dos dados após renovação.
+## Itens restantes para abrir o piloto externo
 
-## Decisões importantes
+1. **Backup completo e recuperação:** conexão segura e destino separado ainda não disponíveis. O ensaio integral permanece pendente. Não enviar senhas pelo chat. Ver `RECUPERACAO_COMPLETA.md`.
+2. **Um cadastro externo:** adiado pelo proprietário. Validar confirmação e entrada sem adicionar participante como administrador da organização, depois convidar gradualmente os outros nove.
+3. **Publicação final:** depois de resolver a proteção dos dados, aplicar migração, configurar Auth/SMTP/URLs/templates no ambiente final e publicar o frontend do destino correto. Verificar o plano Vercel permitido para o uso do piloto antes da liberação; Hobby não deve ser presumido adequado ao uso comercial. Não houve upgrade ou compra. Repetir os fluxos principais após publicar.
 
-- Crédito segue o prazo cadastrado em Meu Negócio, com 30 dias corridos como padrão. Pagamento posterior tem vencimento escolhido ou recebe o padrão de 30 dias corridos após a execução.
-- A agenda pública expõe somente as informações necessárias ao agendamento. A chave Pix fica no cadastro do profissional.
-- As contas compartilham o mesmo banco, com políticas de acesso por proprietário. As funções públicas ficam limitadas aos fluxos de catálogo, disponibilidade e reserva.
-- O piloto externo deve validar a rotina real dos profissionais antes da oferta de assinatura.
+Esses itens são verificações e operações distintas. Não foram aprovados por inferência. Produção não pode ser considerada atualizada por existir uma versão no GitHub.
+
+## Limites e decisões preservadas
+
+- Proteção Supabase contra senhas vazadas permanece desativada por disponibilidade de plano; nenhuma compra autorizada foi executada. Cota pública não é CAPTCHA, verificação de telefone ou limite por IP.
+- Sem compra de domínio; QA usa vercel.app. Gmail pessoal foi validado para envio do proprietário, sem garantia de volume/entrega a todos os participantes.
+- Regras financeiras e de agenda existentes foram preservadas. Crédito segue o prazo cadastrado, padrão 30 dias corridos. Pagamento posterior segue a data escolhida ou o padrão documentado.
+- A agenda pública fornece somente dados de agendamento; chave Pix permanece no cadastro privado.
+- Fluxos funcionais Visão/Agenda/Clientes/Serviços/Dinheiro/Fechamento/Resultados/Meu Negócio pertencem à base. A revisão de segurança não representa homologação de todos os caminhos de negócio.
+- Teste com prazo por negócio, assinatura, bloqueio/consulta e renovação constavam como proposta comercial futura. Não foram implementados nesta entrega de segurança. Exigem definição antes de oferecer assinatura; não devem ser anunciados como disponíveis no piloto de testes.
+- Teste histórico T104/T105 usou fixture 0.10.21, não capacidade da versão de produção. Fontes da suíte original completa de 106 cenários não foram recuperados.
