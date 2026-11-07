@@ -1,0 +1,196 @@
+1
+00:00:00,000 --> 00:00:03,985
+Vamos cadastrar o primeiro serviço do seu
+negócio. Depois de entrar no Meu Ritmo,
+
+2
+00:00:03,985 --> 00:00:07,971
+abra o menu e toque em Serviços.
+
+3
+00:00:09,171 --> 00:00:13,691
+Toque em Novo serviço. No nome, escreva
+como seus clientes conhecem esse
+
+4
+00:00:13,691 --> 00:00:18,211
+atendimento. Neste exemplo, vamos cadastrar
+Pé e mão.
+
+5
+00:00:19,411 --> 00:00:23,538
+Em Preço cobrado, informe quanto o cliente
+paga pelo serviço completo. Vamos usar
+
+6
+00:00:23,538 --> 00:00:27,666
+cinquenta reais como exemplo.
+
+7
+00:00:28,866 --> 00:00:34,274
+Escolha a duração do atendimento. Aqui,
+serão sessenta minutos. Essa informação
+
+8
+00:00:34,274 --> 00:00:39,681
+ajuda a organizar a agenda e os horários
+que podem ser oferecidos ao cliente.
+
+9
+00:00:40,881 --> 00:00:44,912
+Agora, atenção ao custo de matéria-prima.
+Aqui você informa uma estimativa do
+
+10
+00:00:44,912 --> 00:00:48,943
+material usado em um único atendimento. Não
+é o valor da compra inteira de
+
+11
+00:00:48,943 --> 00:00:52,975
+materiais ou do estoque.
+
+12
+00:00:54,175 --> 00:00:57,975
+Para este serviço, vamos estimar oito reais
+em materiais. Esse valor ajuda o
+
+13
+00:00:57,975 --> 00:01:01,775
+aplicativo a calcular os custos e o
+resultado estimado dos atendimentos
+
+14
+00:01:01,775 --> 00:01:05,575
+realizados.
+
+15
+00:01:06,775 --> 00:01:11,058
+Se deixar esse custo em branco, o resultado
+pode ficar em apuração. Se o serviço
+
+16
+00:01:11,058 --> 00:01:15,340
+realmente não usa materiais, informe zero.
+Preencher esse campo não registra uma
+
+17
+00:01:15,340 --> 00:01:19,623
+despesa nem separa dinheiro.
+
+18
+00:01:20,823 --> 00:01:24,873
+Se houver outros custos por atendimento,
+como uma comissão ou deslocamento,
+
+19
+00:01:24,873 --> 00:01:28,924
+informe neste campo. Se não houver, pode
+deixar vazio. Evite cadastrar o mesmo
+
+20
+00:01:28,924 --> 00:01:32,975
+custo duas vezes.
+
+21
+00:01:34,175 --> 00:01:38,762
+Na confirmação manual, o cliente envia um
+pedido e você decide se confirma ou
+
+22
+00:01:38,762 --> 00:01:43,349
+recusa. Vamos manter essa opção no nosso
+exemplo.
+
+23
+00:01:44,549 --> 00:01:48,460
+A opção automática confirma o agendamento
+imediatamente, sem esperar sua
+
+24
+00:01:48,460 --> 00:01:52,371
+aprovação. Escolha de acordo com sua
+rotina. Aqui, vamos voltar para a
+confirmação
+
+25
+00:01:52,371 --> 00:01:56,282
+manual.
+
+26
+00:01:57,482 --> 00:02:01,206
+Para o cliente encontrar esse serviço pelo
+seu link, mantenha Visível na página
+
+27
+00:02:01,206 --> 00:02:04,931
+pública. A opção Somente interno deixa o
+serviço apenas para uso dentro do
+
+28
+00:02:04,931 --> 00:02:08,655
+aplicativo.
+
+29
+00:02:09,855 --> 00:02:13,678
+Em Disponibilidade, marque os dias em que
+você oferece esse serviço. Vamos
+
+30
+00:02:13,678 --> 00:02:17,501
+selecionar de segunda a sexta-feira. Você
+pode escolher outros dias conforme sua
+
+31
+00:02:17,501 --> 00:02:21,324
+rotina.
+
+32
+00:02:22,524 --> 00:02:26,759
+Confira o horário inicial e o final de cada
+dia. Neste exemplo, o atendimento será
+
+33
+00:02:26,759 --> 00:02:30,995
+das nove da manhã às seis da tarde. A
+duração do serviço também será considerada
+
+34
+00:02:30,995 --> 00:02:35,230
+na disponibilidade.
+
+35
+00:02:36,430 --> 00:02:41,372
+Revise o cadastro e toque em Salvar
+serviço. Aguarde a confirmação. O serviço
+fica
+
+36
+00:02:41,372 --> 00:02:46,315
+disponível para você usar nos próximos
+atendimentos.
+
+37
+00:02:47,515 --> 00:02:51,985
+Confira o resumo: preço de cinquenta reais
+e oito reais de material. Restam
+
+38
+00:02:51,985 --> 00:02:56,456
+quarenta e dois reais depois desses custos
+diretos. Isso ainda não é lucro
+
+39
+00:02:56,456 --> 00:03:00,927
+líquido, pois existem outros gastos do
+negócio.
+
+40
+00:03:02,127 --> 00:03:07,097
+Pronto! No próximo vídeo, vamos preencher
+Meu Negócio. Depois, mostraremos como
+
+41
+00:03:07,097 --> 00:03:12,066
+compartilhar sua página de agendamento com
+os clientes.

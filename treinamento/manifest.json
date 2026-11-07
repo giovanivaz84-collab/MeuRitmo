@@ -1,0 +1,14 @@
+[
+  {
+    "path": "treinamento/videos/01-cadastrar-servico.mp4",
+    "bytes": 6132407,
+    "git_sha": "bb311287e54c4cedfb8313ac3876cb8d59b7199f",
+    "sha256": "dbe2d60137bdec25f997a5e9ed23cdcae435b6524b2605c37fe03f73ffb3181a"
+  },
+  {
+    "path": "treinamento/videos/referencia-meu-negocio-v2.mp4",
+    "bytes": 3271837,
+    "git_sha": "0908958cedc0dc298d02d260d417a0d46c4a47c3",
+    "sha256": "6b6b83ff33071cc40eba82b01ced0e490b08ec1ff826689ffa45ff977296934c"
+  }
+]

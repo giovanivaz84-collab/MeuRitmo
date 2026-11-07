@@ -1,0 +1,104 @@
+1
+00:00:00,000 --> 00:00:04,656
+Vamos começar pelo cadastro do seu negócio.
+Abra o menu e toque em Meu Negócio.
+
+2
+00:00:07,000 --> 00:00:10,106
+No campo Nome do negócio, digite o nome que
+seus clientes conhecem. Aqui, vou usar
+
+3
+00:00:10,106 --> 00:00:13,211
+Studio Exemplo.
+
+4
+00:00:15,549 --> 00:00:18,486
+Agora, preencha o telefone de contato.
+Informe o número que seus clientes podem
+
+5
+00:00:18,486 --> 00:00:21,423
+usar para falar com você.
+
+6
+00:00:24,081 --> 00:00:28,319
+Vamos ao endereço de atendimento. Preencha
+o CEP e a sigla do estado.
+
+7
+00:00:32,181 --> 00:00:35,322
+Em Rua ou avenida, informe o endereço onde
+você atende. Estamos usando uma rua
+
+8
+00:00:35,322 --> 00:00:38,462
+fictícia nesta demonstração.
+
+9
+00:00:41,474 --> 00:00:44,388
+Preencha o número e o bairro. Se precisar,
+use o complemento para indicar a sala
+
+10
+00:00:44,388 --> 00:00:47,302
+ou uma referência.
+
+11
+00:00:49,374 --> 00:00:53,867
+Confira a cidade. Esses dados ajudam o
+cliente a encontrar o local do atendimento.
+
+12
+00:00:57,774 --> 00:01:00,648
+A foto ou logo é opcional. Você pode
+adicionar uma imagem agora, ou deixar para
+
+13
+00:01:00,648 --> 00:01:03,521
+depois.
+
+14
+00:01:04,774 --> 00:01:07,845
+Revise os dados e toque em Salvar dados do
+negócio. Aguarde a confirmação de que
+
+15
+00:01:07,845 --> 00:01:10,916
+os dados foram salvos.
+
+16
+00:01:12,155 --> 00:01:14,982
+Na parte de pagamentos, escolha o tipo da
+sua chave Pix. Neste exemplo, vou
+
+17
+00:01:14,982 --> 00:01:17,809
+selecionar E-mail.
+
+18
+00:01:19,155 --> 00:01:22,917
+Digite sua chave Pix. Ela fica no seu
+cadastro e não aparece na página pública.
+
+19
+00:01:22,917 --> 00:01:26,678
+Agora, toque em Salvar chave Pix.
+
+20
+00:01:28,495 --> 00:01:31,363
+No cartão de crédito, informe em quantos
+dias a operadora faz o repasse. Depois,
+
+21
+00:01:31,363 --> 00:01:34,230
+salve o prazo.
+
+22
+00:01:35,877 --> 00:01:39,261
+Seu cadastro está preparado. Para
+compartilhar a agenda, o próximo passo é
+
+23
+00:01:39,261 --> 00:01:42,645
+cadastrar um serviço com disponibilidade.
