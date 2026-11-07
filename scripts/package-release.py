@@ -8,7 +8,7 @@ for name in ['index.html','agenda/index.html','mr-core.js','mr-security.js','rec
  entries['frontend/'+name]=(root/name).read_bytes()
 for name in ['supabase/migrations/20261107033933_security_hardening.sql','db/rollback-security-hardening.sql']:
  entries['database/'+Path(name).name]=(root/name).read_bytes()
-for name in ['PUBLICACAO_SEGURA.md','VALIDACAO_SEGURANCA.md','VALIDACAO_RLS.md','emails/recovery.html','emails/README.md']:
+for name in ['STATUS.md','PUBLICACAO_SEGURA.md','RECUPERACAO_COMPLETA.md','VALIDACAO_SEGURANCA.md','VALIDACAO_RLS.md','emails/recovery.html','emails/README.md']:
  entries['documentation/'+name]=(root/name).read_bytes()
 assert all('config.local' not in n and 'private' not in n and '..' not in n for n in entries)
 manifest={name:hashlib.sha256(data).hexdigest() for name,data in entries.items()}

@@ -170,3 +170,8 @@ O projeto `meuritmo-piloto` permanece no deploy anterior
 4. Convidar primeiro um participante, verificar sua agenda e isolamento, e então os outros nove.
 
 Não usar contas fictícias ou senhas de QA compartilhadas com participantes. Cada pessoa deve criar sua própria conta. O projeto QA contém registros de ensaio e não é apresentado como produção limpa.
+
+
+### Aceitação final do e-mail pelo proprietário
+
+O proprietário salvou o modelo em português no painel QA e confirmou recebimento com cores e botão, abertura do link e presença dos controles de visibilidade de senha. E-mail de recuperação e tela aceitos. Cadastro/entrega de confirmação para participante externo continuam adiados; não se confundem com o teste de recuperação do proprietário.
