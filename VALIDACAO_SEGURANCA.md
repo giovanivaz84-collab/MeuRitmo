@@ -66,9 +66,13 @@ O e-mail chegou e a confirmação ocorreu no Supabase QA. A página final no cel
 falhou porque a URL padrão do projeto aponta para `localhost:3000`.
 Isso não desfez a confirmação; login e primeiro acesso foram verificados depois.
 
-É necessário trocar Site URL/Redirect URLs do projeto QA pelo endereço de
-homologação publicado. As ferramentas Supabase conectadas não oferecem alteração
-dessas opções de Auth. Nunca apontar a homologação para o banco de produção.
+O proprietário salvou Site URL/Redirect URLs no painel do QA. A verificação
+posterior de links inválidos confirmou redirecionamento HTTP 303 para a
+homologação, tanto com o retorno permitido quanto com um retorno externo
+não autorizado (que foi substituído pelo endereço seguro). Não foi enviado
+outro e-mail para essa checagem. O wildcard não é necessário no fluxo atual
+que retorna à raiz. As ferramentas conectadas não oferecem alteração dessas
+opções de Auth. A homologação não aponta para o banco de produção.
 
 O teste foi com um membro da organização. O remetente padrão do Supabase só envia
 para endereços autorizados da equipe; para cadastro de profissionais externos é
@@ -119,3 +123,24 @@ Foi testado em PostgreSQL isolado e não foi executado na produção ou no QA re
 
 Recuperação de senha e restauração de backup completo continuam pendentes. Não
 foi alterado nem exportado o banco de produção para realizar estes testes.
+
+## Homologação publicada
+
+- URL: https://meuritmo-seguranca-qa.vercel.app
+- Projeto Vercel separado: `meuritmo-seguranca-qa`, `prj_0pd1Twb5pJFfTshxIpcmqzwxabtp`.
+- Deploy: `dpl_4tKZNMBPR1pCAG8wZkCH4ESe7QdJ`, READY.
+- Código funcional: `c890e01e85406b28a427c0dce55871a8c9017de6`.
+- Destino Vercel: production **somente do projeto QA**, para manter URL estável.
+- Artefato: HTMLs, `mr-core.js`, `mr-security.js`, logo, `vercel.json` e configuração
+  pública exclusiva do Supabase QA. Não inclui scripts QA, senhas ou sessões.
+- Acesso público à tela de login; os dados privados continuam exigindo Supabase
+  Auth e RLS. A proteção Vercel SSO foi retirada somente desse novo projeto QA.
+- HTTP confirmou 200, todos os cabeçalhos e HTML idêntico ao código revisado.
+- O arquivo de configuração publicado usa exclusivamente o backend QA e não
+  contém chave secreta ou `service_role`.
+- Dois smoke tests na URL publicada passaram: reserva pública com CSP/SRI; login,
+  vínculo correto do cliente e logout, em tela de celular e sem erro de página.
+- Runner: `tests/browser-deployed-qa.py`, restrito aos hosts QA/CDN conhecidos.
+
+O projeto `meuritmo-piloto` permanece no deploy anterior
+`dpl_2QS9RotgpZRC3LRYL4YkX4edh6yF`. Nenhum alias ou banco do piloto foi trocado.
