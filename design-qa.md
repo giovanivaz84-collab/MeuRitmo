@@ -24,3 +24,10 @@ Fonte aprovada: primeira imagem exibida em 7/11/2026, arquivo `/workspace/genera
 Sem achados P0/P1/P2 abertos. P3: pequenas diferenças do logo/tipografia pertencem à identidade original preservada; sem substituição de ativos. Captura de largura 390 e inspeção conjunta efetuadas depois das correções.
 
 final result: passed
+
+
+## Ajuste solicitado pelo proprietário — escala visual
+
+O proprietário pediu que a tela siga o tamanho das demais telas, substituindo a escala maior do mock inicial. Título Contas 24px, descrições e valores das linhas 13px, botões 12px, total 24px, apoio 11px, abas 13px. Removedos os aumentos de título/descrição no desktop. Áreas de toque de 40–44px preservadas. Testes móveis de contas passaram e não houve alteração de cálculo, ação ou dados. Captura atual: `/workspace/output/finance-option-1/01-contas.png`. O mock anterior deixou de ser referência de escala por solicitação explícita do proprietário.
+
+final result: passed
