@@ -1,0 +1,28 @@
+# Estado e próximas ações
+
+Registro em 07/11/2026, não um monitoramento automático. Antes de executar, conferir estado real dos PRs/deploys.
+
+## Aplicativo antes de ampliar o piloto
+- [ ] Concluir backup integral e ensaio de restauração em destino separado; ler RECUPERACAO_COMPLETA.md.
+- [ ] Resolver entrega de mensagens no spam antes de ampliar os convites. Envio externo e acesso já foram confirmados por Giovanni; distinguir recebimento de boa entregabilidade.
+- [ ] Revisar PR #4 de categorias de despesa, atualmente em rascunho. Aprovado no produto e presente no QA; incorporação pendente.
+- [ ] Preparar liberação controlada das correções no destino: banco, frontend, URLs/Auth, SMTP e templates. Conferir PUBLICACAO_SEGURA.md. Não há publicação de produção comprovada nesta entrega.
+- [ ] Após a liberação, repetir fluxos essenciais no destino correto e organizar o piloto de dez pessoas com contas individuais e feedback.
+- [ ] Não declarar validação completa dos 106 testes históricos: recuperar fontes faltantes ou explicitar cobertura disponível.
+
+## Treinamento
+- [ ] Giovanni avaliar vídeo 1 Serviços.
+- [ ] Revisar vídeo Meu Negócio com Voz 1, aviso de pendências, função do Pix e prazo do cartão.
+- [ ] Produzir sequência restante em treinamento/README.md, uma tarefa por vídeo, ritmo aprovado.
+
+## Perto do lançamento — deliberadamente adiado
+- [ ] Retomar painel aprovado em PROXIMOS_PASSOS_PAINEL_ADMIN.md.
+- [ ] Definir planos/preços finais e operadora; exemplos financeiros não são preços publicados.
+- [ ] Implementar cobrança, controle de 14 dias e autorização do proprietário antes de abrir assinaturas.
+- [ ] Definir política de retenção/exportação/exclusão e comunicar ao assinante.
+- [ ] Integrar dados e eventos reais, conciliar recebíveis e validar antecipação com operadora.
+
+## Forma de trabalhar
+Giovanni não é programador e usa principalmente celular. Dar links diretos e passos curtos quando uma ação manual for necessária. Executar autonomamente o que estiver autorizado; perguntar somente por informação/permissão realmente necessária. Não presumir acesso ao computador.
+Separar dados fictícios de reais, homologação de produção e aprovação visual de teste técnico.
+Após cada entrega, atualizar este documento e o histórico com commit/ambiente/testes, incluindo o que ficou pendente.

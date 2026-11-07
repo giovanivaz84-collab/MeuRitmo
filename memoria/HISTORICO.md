@@ -1,0 +1,61 @@
+# Histórico consolidado do MeuRitmo
+
+Registro em 07/11/2026. Fonte: histórico disponível com Giovanni e documentos/PRs acessíveis no GitHub. Para evidência detalhada, seguir os links em COMECE_AQUI.md. Datas de mensagens antigas não são reconstruídas por suposição.
+
+## 1. Conexão e entrega inicial
+Giovanni, que trabalha principalmente pelo celular e não é programador, pediu ajuda para conectar o repositório privado giovanivaz84-collab/MeuRitmo. Houve dificuldade com autorização versus instalação do ChatGPT Codex Connector e links abrindo o aplicativo do ChatGPT. A conexão posteriormente permitiu ler e escrever no repositório.
+A entrega técnica original foi informada na main, commit 6570863, versão funcional 0.10.25, com ENTREGA_TECNICA.md e MeuRitmo_QA_Entrega.zip. O histórico mencionava mais de 106 testes; não confundir essa afirmação histórica com a suíte efetivamente recuperada.
+
+## 2. Auditoria e homologação de segurança
+Pedido: verificar segredos hardcoded/service_role, injeção, proteção de acesso e isolamento RLS. Preservar funcionalidades e produção durante a validação.
+Foram corrigidas seis políticas do instalador db/schema.sql com TO authenticated. PR #1 incorporado. Banco Supabase QA vazio separado foi criado após Giovanni pausar manualmente o AutoMei para liberar a vaga gratuita.
+Foram implementadas proteções contra injeção pela logo, CSP/SRI e cabeçalhos, redução de privilégios e limite de reservas públicas por negócio. PR #2 incorporado ao GitHub. Isso não significa migração ou publicação no piloto de produção.
+Evidências: VALIDACAO_RLS.md e VALIDACAO_SEGURANCA.md. Grupos documentados: 23 regressões recuperadas, 16 checagens do esquema/RLS, 4 de imagem e 20 SQL de segurança; 19 checagens de integração e 6 de navegador, entre outras verificações descritas. Grupos se sobrepõem; não somar como casos independentes nem afirmar execução dos 106 históricos.
+O ensaio de exportação/restauração de dados fictícios em PGlite não cobre recuperação completa de Auth, configurações e projeto Supabase.
+
+## 3. Cadastro, e-mail e recuperação
+O primeiro link de confirmação levou a localhost:3000. Giovanni salvou Site URL e retornos do projeto QA para a hospedagem de homologação.
+Domínio próprio e Resend foram discutidos buscando baixo custo; compra de domínio adiada. Não houve aquisição ou contratação paga confirmada. Preços mencionados na conversa não são cotação vigente.
+SMTP Gmail de teste foi configurado manualmente no Supabase, com senha de aplicativo, sem senha no Git. Houve falhas 535 e novas tentativas; após correção Giovanni recebeu e-mail e confirmou troca de senha e login.
+Tela de recuperação ganhou controles independentes de mostrar/ocultar senha, aceitos. Modelo de recuperação em português, com cores e botão, foi salvo manualmente e aprovado por Giovanni.
+Depois Giovanni confirmou que pessoa externa à organização recebeu e-mail e acessou o aplicativo; relatou dois participantes com mensagens no spam. Portanto o fluxo externo foi confirmado pelo proprietário, mas a entrega no spam continua pendente. Não equivalem a uma auditoria de todos os fluxos ou teste automatizado da caixa postal.
+Relatórios históricos que dizem “externo adiado” descrevem uma fase anterior. STATUS.md e este registro preservam a evolução. Não repetir o teste como pendência de execução inicial sem considerar o relato mais recente.
+
+## 4. Publicação e recuperação completa
+Giovanni autorizou avançar nos testes possíveis, deixando o mínimo pendente, mas a produção deveria permanecer intacta durante a homologação.
+Backup integral e ensaio de recuperação continuam sem conclusão documentada. Detalhes em RECUPERACAO_COMPLETA.md. O usuário usa celular; não presumir que já executou comandos no computador.
+PUBLICACAO_SEGURA.md descreve migração, frontend, configuração Auth/SMTP/templates/URLs e retorno. Instrução escrita não é execução. Não substituir banco existente pelo instalador db/schema.sql.
+PR #4 ficou separado após revisão automática rejeitar atualização direta de main por risco de publicação; não contornar esse bloqueio com merge indireto.
+
+## 5. Tela Dinheiro e interface
+Giovanni pediu avaliação e simplificação em contas a pagar e contas a receber, evitando excesso de indicadores. Selecionou a opção 1, implementada e incorporada pelo PR #3.
+Solicitou reduzir títulos, botões e letras para acompanhar as demais telas; aprovou a melhoria. Pediu exemplos fictícios para clicar nos grupos de pagar, receber e histórico. Isso não autoriza levar dados fictícios para produção.
+Depois afirmou que a interface estava validada e as telas atendiam ao necessário, restando testes e liberação. Essa aceitação visual não substitui teste de todos os caminhos.
+As categorias de despesa eram confusas. A solução preparada simplificou os rótulos para Contas do negócio, Compra de materiais e Retirada pessoal, com exemplos menores e sem explicações contábeis extensas no seletor. Giovanni aprovou. Implementação em QA e branch fix/expense-category-labels, PR #4 em rascunho, ainda não incorporado conforme última verificação.
+
+## 6. Treinamento em vídeo
+Objetivo: poucos vídeos orientados a tarefas reais, com telas, cliques, roteiro e voz. Primeiro piloto tinha tela rápida demais e áudio dessincronizado; cadência da segunda versão de Meu Negócio foi aprovada.
+Voz antiga soava robótica, inclusive pronunciando CEP letra a letra. Giovanni escolheu Voz 1 (Kokoro pf_dora). Preservar o ritmo aprovado e revisar pronúncias/sincronia.
+Ordem aprovada: criar serviço; preencher Meu Negócio; mostrar/compartilhar página pública; acompanhar pedido; cadastrar cliente e agendar; concluir e receber; cadastrar/pagar despesa. Visões gerais de telas depois.
+Explicar campos com consequência: custo de material por atendimento ajuda os resultados; Pix ajuda a preparar cobrança por WhatsApp, não aparece publicamente; prazo de repasse do cartão afeta fluxo de caixa; aviso de pendências orienta a consulta após o horário ao abrir o app, sem prometer alarme automático.
+Usar mesmo negócio e serviço fictícios para ligar os vídeos e mostrar a página que o cliente verá.
+Vídeo 1 Serviços produzido e salvo, aguardando avaliação editorial de Giovanni (não conseguiu abrir na ocasião). Piloto Meu Negócio v2 salvo como referência de ritmo, não versão final; falta revisar com Voz 1 e informações acima. Catálogo, MP4s, roteiros e legendas em treinamento/.
+
+## 7. Gestão dos assinantes pelo proprietário
+Giovanni esclareceu que precisa gerir os assinantes do ecossistema MeuRitmo, além dos clientes atendidos por cada profissional.
+Quer ver cadastros, planos, quantidades, valores, situação do teste, quem não configurou nada e acompanhamento para buscar feedback. Nenhum contato automático ou envio a terceiros foi implementado.
+Política desejada: 14 dias de experiência, sem sete dias extras de uso gratuito. Ao terminar sem assinatura, bloquear operações; permitir caminho de pagamento/suporte. Marco proposto preservado: primeiro acesso com e-mail confirmado.
+Retenção, exportação e exclusão precisam ser definidas; não apagar automaticamente dados com base nas mensagens iniciais. Não foi implementado controle de assinatura ou bloqueio real.
+Não houve decisão de oferecer plano gratuito permanente nem definição final de todos os preços/planos.
+
+## 8. Protótipo do painel e financeiro
+Giovanni gostou da primeira direção visual do painel e pediu uma área financeira por ciclo de assinatura, quantidade e valor, além da simulação de antecipação de cartão.
+No exemplo, mencionou 5 mil clientes, mas detalhou 2 mil de 3 meses a R$19,90/mês; mil de 6 meses a R$17,90; mil de 12 meses a R$15,90. A soma informada é 4 mil; não inventar os outros mil.
+Contratado R$417.600. Sem renovações: meses 1–3 R$73.600/mês; 4–6 R$33.800/mês; 7–12 R$15.900/mês.
+Hipótese de venda integral parcelada no cartão, primeira parcela em 30 dias, desconto simples de 1% ao mês por vencimento e taxa de venda zero: R$18.549 de desconto; R$399.051 estimados agora. Não é lucro, proposta de operadora ou antecipação de mensalidades recorrentes ainda não cobradas. Os valores mensais e a antecipação são alternativas para o mesmo dinheiro.
+Foi publicado um protótipo isolado com dados fictícios: https://meuritmo-admin-previa.vercel.app . Tem Assinantes, Acompanhamento, Financeiro, filtros/ficha e simulação editável. Notas só no navegador, sem conexão a dados reais.
+Giovanni aprovou a primeira versão e decidiu adiar implementação real para perto do lançamento, alinhando detalhes depois. Fontes e decisão estão versionadas em prototipos/admin-assinantes e PROXIMOS_PASSOS_PAINEL_ADMIN.md.
+
+## 9. Continuidade entre chats
+Giovanni relatou já estar no quinto chat e pediu que todo o conhecimento disponível ficasse dentro do repositório MeuRitmo.
+Decisão: centralizar índice, histórico, pendências e links, atualizar ao fim de cada etapa e registrar limites. Este histórico preserva as discussões disponíveis, sem prometer recuperar conversas inacessíveis ou arquivos que nunca foram entregues.
