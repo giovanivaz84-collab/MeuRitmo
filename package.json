@@ -1,0 +1,13 @@
+{
+  "name": "meuritmo-qa",
+  "private": true,
+  "scripts": {
+    "test": "npm run test:regression && npm run test:schema",
+    "test:regression": "node --test tests/regression-0.10.25.cjs",
+    "test:schema": "node tests/check-schema.mjs",
+    "test:supabase:qa": "node tests/check-supabase-qa.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.15"
+  }
+}
