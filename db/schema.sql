@@ -46,17 +46,17 @@ revoke all on table public.meu_ritmo_states from public, anon, authenticated;
 
 grant select, insert, update on table public.meu_ritmo_states to authenticated;
 
-create policy "Proprietario pode alterar seus dados" on public.meu_ritmo_states as PERMISSIVE for UPDATE to  using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy "Proprietario pode alterar seus dados" on public.meu_ritmo_states as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
 
-create policy "Proprietario pode criar seus dados" on public.meu_ritmo_states as PERMISSIVE for INSERT to  with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy "Proprietario pode criar seus dados" on public.meu_ritmo_states as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
 
-create policy "Proprietario pode ler seus dados" on public.meu_ritmo_states as PERMISSIVE for SELECT to  using ((( SELECT auth.uid() AS uid) = user_id));
+create policy "Proprietario pode ler seus dados" on public.meu_ritmo_states as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 
-create policy "Proprietario altera pagina publica" on public.meu_ritmo_public_profiles as PERMISSIVE for UPDATE to  using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy "Proprietario altera pagina publica" on public.meu_ritmo_public_profiles as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
 
-create policy "Proprietario cria pagina publica" on public.meu_ritmo_public_profiles as PERMISSIVE for INSERT to  with check ((( SELECT auth.uid() AS uid) = user_id));
+create policy "Proprietario cria pagina publica" on public.meu_ritmo_public_profiles as PERMISSIVE for INSERT to authenticated with check ((( SELECT auth.uid() AS uid) = user_id));
 
-create policy "Proprietario le pagina publica" on public.meu_ritmo_public_profiles as PERMISSIVE for SELECT to  using ((( SELECT auth.uid() AS uid) = user_id));
+create policy "Proprietario le pagina publica" on public.meu_ritmo_public_profiles as PERMISSIVE for SELECT to authenticated using ((( SELECT auth.uid() AS uid) = user_id));
 
 CREATE OR REPLACE FUNCTION meuritmo_private.mr_slot_open(p_state jsonb, p_service jsonb, p_day date, p_minutes integer)
  RETURNS boolean
