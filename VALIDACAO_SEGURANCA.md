@@ -121,8 +121,7 @@ nem apaga os contadores privados. Esse rollback remove o limite e a filtragem
 de logo do servidor; o frontend novo mantém sua própria validação de imagem.
 Foi testado em PostgreSQL isolado e não foi executado na produção ou no QA real.
 
-Recuperação de senha e restauração de backup completo continuam pendentes. Não
-foi alterado nem exportado o banco de produção para realizar estes testes.
+A recuperação de senha foi concluída e confirmada pelo proprietário em teste real (ver atualização abaixo). A restauração completa de um projeto Supabase continua pendente; o ensaio de dados do aplicativo está descrito abaixo. Não foi alterado nem exportado o banco de produção.
 
 ## Homologação publicada
 
@@ -144,3 +143,30 @@ foi alterado nem exportado o banco de produção para realizar estes testes.
 
 O projeto `meuritmo-piloto` permanece no deploy anterior
 `dpl_2QS9RotgpZRC3LRYL4YkX4edh6yF`. Nenhum alias ou banco do piloto foi trocado.
+
+
+## Atualização — 7 de novembro de 2026
+
+- SMTP Gmail configurado pelo proprietário diretamente no painel QA, usando senha de aplicativo. Nenhuma credencial SMTP passou pelo código ou Git.
+- Tentativas iniciais retornaram SMTP 535; após substituir a credencial, `/recover` retornou 200 e o proprietário confirmou recebimento na caixa de entrada.
+- `recovery.html` e `recovery.js` publicados exclusivamente no projeto QA. Link “Esqueci minha senha” no login; confirmação de senha, tratamento de link expirado, remoção do fragmento sensível da URL e saída da sessão após atualizar.
+- O proprietário confirmou que conseguiu alterar a senha pelo link recebido e entrar no aplicativo com a nova senha. Este é o teste real completo da recuperação.
+- Campos de nova senha e confirmação possuem controles independentes para mostrar/ocultar, com rótulo e estado acessíveis; senhas permanecem ocultas inicialmente.
+- Testes de contrato da tela (`tests/browser-recovery.py`) usam respostas controladas do Auth: solicitação/retorno, controles de visibilidade em 390 × 844, senhas diferentes sem atualização, atualização/saída e link expirado. Não substituem o teste real confirmado acima.
+- Nova execução: 23 regressões + 16 verificações RLS + 4 de imagem + 20 SQL de segurança, e hashes CSP, passaram.
+- Smoke publicado repetido: reserva pública, vínculo do cliente ao dono, login e logout passaram com CSP/SRI.
+- `tests/backup-qa.mjs` exportou apenas os estados e perfis das duas contas fictícias do QA com seus acessos normais. Gravou JSON privado temporário, restaurou em PGlite vazio com o esquema atual e verificou dados, revisões e isolamento. O arquivo temporário foi removido.
+- Este ensaio NÃO restaura Auth gerenciado, configurações SMTP, sessões, Storage ou o projeto Supabase completo. Não se trata de backup de produção nem de comprovação de recuperação de desastre.
+- Modelo em português: `emails/recovery.html`, assunto “Recupere seu acesso ao MeuRitmo”, botão “Criar minha nova senha”. Preparado no Git; ainda requer aplicação manual em Auth > Email Templates > Reset Password no painel QA, pois a conexão disponível não altera modelos Auth.
+- Entrega a um endereço fora da equipe ainda não foi exercitada. O teste recebido foi no endereço do proprietário. Antes de convidar as dez pessoas, validar cadastro e confirmação de uma delas com consentimento.
+- Limites de envio Gmail/Supabase e o plano de hospedagem devem ser compatíveis com o uso pretendido. Nenhum domínio, plano pago ou serviço foi comprado.
+- As proteções SQL/frontend continuam em homologação; produção não recebeu migração nem novo deploy.
+
+### Próximas etapas de liberação
+
+1. Aplicar o modelo de e-mail em português no QA e confirmar aparência no celular.
+2. Validar cadastro de um participante externo, sem adicioná-lo como administrador da organização.
+3. Revisar e incorporar o PR de segurança; planejar backup/recuperação e aplicação da migração no ambiente destinado ao piloto.
+4. Convidar primeiro um participante, verificar sua agenda e isolamento, e então os outros nove.
+
+Não usar contas fictícias ou senhas de QA compartilhadas com participantes. Cada pessoa deve criar sua própria conta. O projeto QA contém registros de ensaio e não é apresentado como produção limpa.
