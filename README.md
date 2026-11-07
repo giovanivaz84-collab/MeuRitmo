@@ -1,0 +1,28 @@
+# MeuRitmo 0.10.25
+
+Aplicativo web de agenda, clientes, serviços e finanças para profissionais independentes.
+
+## Dependências
+
+- Navegador moderno com acesso à internet.
+- Supabase Auth e PostgreSQL com o esquema em `db/schema.sql`.
+- Supabase JavaScript **2.89.0**, carregado pelo jsDelivr nas duas páginas. Não há instalação npm nem etapa de compilação.
+- Python 3 para o servidor local, que usa apenas a biblioteca padrão.
+
+## Executar localmente
+
+1. Em um **projeto Supabase novo e separado do piloto**, execute `db/schema.sql` no SQL Editor. O arquivo cria somente a estrutura do aplicativo e as permissões. Não contém dados das contas.
+2. Em Authentication, habilite e-mail e senha e configure a URL do site para `http://127.0.0.1:8000` no projeto de teste. Adicione essa URL à lista de redirecionamentos permitidos.
+3. Copie `config.example.js` para `config.local.js` na raiz. Preencha com a URL do projeto de teste e a chave **publishable** do mesmo projeto. Esse arquivo é ignorado pelo Git. O navegador só pode usar a chave pública, jamais uma chave secreta ou service_role.
+4. Execute `python3 serve.py` (no Windows, `py serve.py`). Abra [http://127.0.0.1:8000](http://127.0.0.1:8000).
+5. Crie uma conta de teste, confirme o e-mail e entre. Configure um negócio fictício e publique um serviço para conferir o link de agendamento. Para testar a entrega a endereços externos, verifique o remetente e os limites em Authentication no Supabase.
+
+## Estrutura
+
+- `index.html` e `mr-core.js` — painel e regras de sincronização e finanças.
+- `agenda/index.html` — página de agendamento público.
+- `assets/` — recursos visuais.
+- `db/schema.sql` — estrutura recuperada do banco em uso, preparada para inicializar um projeto vazio.
+- `vercel.json` — redirecionamento interno das URLs de agenda.
+
+Para uma futura publicação, disponibilize `config.local.js` na raiz do artefato por meio do processo de deploy, mantendo-o fora do Git. Configure no Supabase o endereço HTTPS correspondente. Consulte [STATUS.md](STATUS.md) para a situação do piloto.
