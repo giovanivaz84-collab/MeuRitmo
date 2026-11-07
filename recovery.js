@@ -1,6 +1,15 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),status=$('status');
+ document.querySelectorAll('[data-password]').forEach(button=>{
+  button.addEventListener('click',()=>{
+   const input=$(button.dataset.password),visible=input.type==='password';
+   input.type=visible?'text':'password';
+   button.setAttribute('aria-pressed',String(visible));
+   button.setAttribute('aria-label',(visible?'Ocultar ':'Mostrar ')+(input.id==='password'?'nova senha':'confirmação da senha'));
+   button.title=button.getAttribute('aria-label');
+  });
+ });
  const hash=new URLSearchParams(location.hash.slice(1));
  const recovering=hash.get('type')==='recovery';
  const invalid=hash.has('error');
