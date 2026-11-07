@@ -19,7 +19,7 @@ Aplicativo web de agenda, clientes, serviços e finanças para profissionais ind
 
 ## Estrutura
 
-- `index.html` e `mr-core.js` — painel e regras de sincronização e finanças.
+- `index.html`, `mr-core.js` e `mr-security.js` — painel, regras e validação segura de imagens.
 - `agenda/index.html` — página de agendamento público.
 - `assets/` — recursos visuais.
 - `db/schema.sql` — estrutura recuperada do banco em uso, preparada para inicializar um projeto vazio.
@@ -45,3 +45,7 @@ pública em um Supabase vazio. Os resultados e bloqueios desta correção estão
 [VALIDACAO_RLS.md](VALIDACAO_RLS.md). Não execute o esquema inicial em produção.
 
 
+
+## Proteções adicionais
+
+Consulte [VALIDACAO_SEGURANCA.md](VALIDACAO_SEGURANCA.md) para os testes de logo, cabeçalhos, limite de reservas, migração e rollback. O esquema inicial inclui essas proteções; bancos existentes usam a migração específica. A aplicação na produção permanece separada da homologação.

@@ -1,0 +1,121 @@
+# Proteções de segurança — homologação separada
+
+Esta mudança sucede a correção RLS incorporada à `main` pelo PR #1.
+Não foi aplicada no MeuRitmo de produção.
+
+## O que mudou
+
+- `mr-security.js` aceita somente imagens raster PNG/JPEG/WebP em base64 completo,
+  com assinatura de formato compatível e até 3 MiB. A imagem é criada por APIs DOM,
+  sem interpolar o valor recebido num atributo HTML.
+- Painel, prévia da logo e agenda pública usam essa validação. Imagens legítimas
+  continuam sendo preparadas pelo seletor e salvas como antes.
+- O catálogo público também filtra a logo no banco pela função privada
+  `meuritmo_private.safe_logo_data`.
+- O agendamento público limita reservas aceitas a 12 por minuto e 60 por hora,
+  por negócio. O relógio e os contadores são do servidor. O contador fica em schema
+  privado, sem acesso por `anon` ou `authenticated`.
+- A verificação de limite ocorre sob o bloqueio da linha de estado já usado para
+  reservas concorrentes. Rejeições usam HTTP 429/PT429 e não criam reserva.
+- A migração remove DELETE, TRUNCATE, REFERENCES e TRIGGER de `authenticated` nas
+  duas tabelas do app. Ela foi aplicada somente ao projeto QA.
+- `vercel.json` inclui CSP com hashes dos scripts inline, proteção contra frames,
+  `nosniff`, política de referência e restrições de câmera/microfone/localização.
+- O SDK Supabase 2.89.0 foi mantido e ganhou verificação de integridade SHA-384.
+- `serve.py` reproduz os cabeçalhos para permitir testes locais equivalentes.
+
+Não foram alteradas regras financeiras, cálculos, serviços, agenda ou propriedade
+dos dados. O novo limite público pode recusar volumes acima dos valores descritos;
+reservas privadas do profissional não usam esse contador.
+
+O limite não é uma proteção completa contra robôs. Ele não autentica o telefone,
+não identifica IP e não limita consultas de catálogo/disponibilidade. CAPTCHA ou
+verificação de telefone continuam sendo opções para uma próxima camada.
+
+## Resultados
+
+| Grupo | Resultado |
+|---|---|
+| Regressão recuperada da 0.10.25 | 23/23 passaram |
+| Instalação e políticas RLS em PGlite | 16/16 passaram |
+| Casos de imagem e injeção em Node | 4/4 passaram |
+| Segurança SQL: banco vazio, atualização da 0.10.25 e rollback | 20/20 passaram |
+| Hashes CSP correspondentes aos HTMLs | Passou |
+| Integração no Supabase QA após migração | 19/19 passaram |
+| Reserva, login, cliente correto e logout em tela móvel | 6/6 passaram |
+| Logo injetada rejeitada pelo catálogo e pelas telas | Passou |
+| Logo PNG válida preparada, salva e exibida na agenda pública | Passou |
+| Script inline inesperado bloqueado pela CSP no navegador | Passou |
+| Limite real no Supabase devolve 429 sem criar reserva | Passou |
+| Outro negócio continua reservando quando o primeiro atinge limite | Passou |
+| Cadastro enviado ao endereço autorizado do proprietário | Passou |
+| Recebimento e clique no e-mail, confirmação no Auth e login real | Passou |
+| Primeiro acesso da conta confirmada cria estado privado vazio | Passou |
+
+Os grupos se sobrepõem. Não são uma nova execução de todos os 106 cenários.
+Os testes de navegador usaram Chromium/Playwright e requisições reais ao Supabase
+QA, com o encaminhamento HTTPS/TLS validado descrito em `VALIDACAO_RLS.md`.
+
+O teste inicial de CSP usando `page.evaluate(eval)` foi substituído por inserção
+real de uma tag de script no DOM: a avaliação via DevTools pode ignorar a restrição
+de eval. A política não foi relaxada para acomodar o runner.
+
+## E-mail e configurações que ainda dependem da plataforma
+
+O e-mail chegou e a confirmação ocorreu no Supabase QA. A página final no celular
+falhou porque a URL padrão do projeto aponta para `localhost:3000`.
+Isso não desfez a confirmação; login e primeiro acesso foram verificados depois.
+
+É necessário trocar Site URL/Redirect URLs do projeto QA pelo endereço de
+homologação publicado. As ferramentas Supabase conectadas não oferecem alteração
+dessas opções de Auth. Nunca apontar a homologação para o banco de produção.
+
+O teste foi com um membro da organização. O remetente padrão do Supabase só envia
+para endereços autorizados da equipe; para cadastro de profissionais externos é
+necessário configurar SMTP próprio. Não foi configurado nem comprado um serviço.
+
+- [Restrições e configuração de SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
+- [URLs de retorno do QA](https://supabase.com/dashboard/project/qcanceyfwzezvsoimvlc/auth/url-configuration).
+
+A proteção do Supabase contra senhas já vazadas está desativada. A documentação
+atual informa que esse recurso exige Pro ou superior. Não houve mudança de plano
+nem cobrança autorizada por esta execução.
+
+- [Disponibilidade da proteção de senhas](https://supabase.com/docs/guides/auth/password-security).
+
+O Security Advisor ainda informa as RPCs públicas SECURITY DEFINER, que são
+intencionais para o catálogo, horários e reserva. A tabela privada de contadores
+tem RLS sem políticas por decisão de negar acesso aos clientes; só a RPC opera
+com os privilégios de seu proprietário. Os testes conferem a negação de acesso.
+
+- [RLS sem políticas](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy).
+- [RPC pública privilegiada](https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable).
+
+## Executar e publicar com segurança
+
+```sh
+npm ci
+npm test
+```
+
+Depois de mudar scripts inline, execute `node scripts/security-headers.cjs` e
+repita os testes. `--check` acusa hashes desatualizados e faz parte de `npm test`.
+Os runners remotos continuam restritos ao projeto QA e recebem credenciais apenas
+por arquivos privados fora do Git.
+
+O artefato de frontend precisa incluir `mr-security.js`, além dos arquivos já
+descritos na entrega, e `config.local.js` gerado para o ambiente correto. Nunca
+incluir as contas, sessões, senhas ou arquivos de QA privados na publicação.
+
+Para atualizar um banco existente, usar a migração gerada pelo CLI em
+`supabase/migrations/20261107033933_security_hardening.sql`, não o esquema inicial
+inteiro. A aplicação desta migração na produção ainda não ocorreu.
+
+`db/rollback-security-hardening.sql` restaura somente as duas RPCs antigas,
+preservando os registros de negócio. Ele não restaura os privilégios perigosos,
+nem apaga os contadores privados. Esse rollback remove o limite e a filtragem
+de logo do servidor; o frontend novo mantém sua própria validação de imagem.
+Foi testado em PostgreSQL isolado e não foi executado na produção ou no QA real.
+
+Recuperação de senha e restauração de backup completo continuam pendentes. Não
+foi alterado nem exportado o banco de produção para realizar estes testes.
