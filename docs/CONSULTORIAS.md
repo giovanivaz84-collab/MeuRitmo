@@ -22,3 +22,8 @@ Código parte de fix/expense-category-labels (f6403499), pois esta é a versão 
 ## Revisão de identidade — 09/11/2026
 Proprietário corrigiu a marca para MeuRitmo (Automay pertence ao projeto anterior). Interface e mensagens passam a usar especialista MeuRitmo, sem personalização com Giovanni. Contato comercial e condições permanecem. O proprietário confirmou registro concedido de MeuRitmo; aplicado MeuRitmo® — Todos os direitos reservados nos rodapés do aplicativo, login, recuperação e agenda pública. Menu mostra MeuRitmo · Versão 0.10.25 e direitos.
 Teste de navegador repetido: mensagem com especialista, sem Giovanni, telefone/preço/duração, navegação, rodapés e versão; 320/390/1200px sem rolagem horizontal. CSP regenerada e conferida. Captura mobile inspecionada. Esta revisão textual não repetiu a suíte SQL/regressão já aprovada no commit anterior.
+
+
+## Mensagem personalizada aprovada — 09/11/2026
+A solicitação usa preferredName e business de Meu Negócio/saudação, seguidos de título em destaque, descrição da opção e pedido de horários com especialista MeuRitmo, separados por linhas em branco. Mensagem não inclui preço/duração; cartões mantêm R$100/60min. Nomes ausentes recebem frase alternativa; texto usa encodeURIComponent e escape HTML. A tela informa que nome/negócio são incluídos para conferência e envio pelo usuário. Não envia registros financeiros nem mensagem automática.
+Validação: navegador com nomes preenchidos, só negócio, só pessoa, ambos vazios e caracteres especiais; três descrições e títulos, ausência de preço/duração no WhatsApp, mesmo contato, mobile e CSP. Não houve envio real de WhatsApp.

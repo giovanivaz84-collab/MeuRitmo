@@ -10,12 +10,13 @@ from playwright.sync_api import sync_playwright,expect
 root=Path(__file__).resolve().parents[1]
 output=Path('/workspace/output/consultorias');output.mkdir(parents=True,exist_ok=True)
 state={'services':[],'clients':[],'appts':[],'blocks':[],'proposals':[],'advanceResolutions':{},'expenses':[],'extras':[],'closings':{},'finRecurring':[],'finAudit':[],'settings':{'preferredName':'Profissional exemplo','preferredNameAsked':True,'business':'Negócio exemplo','closing':'18:00','cardTermDays':30,'cardTermCustomized':True,'address':{}}}
-bootstrap='window.MR_READY=Promise.resolve();window.MR_BOOT='+json.dumps({'user':{'id':'consultoria-fixture'},'state':state})+';window.MR_SAVE_STATE=()=>{window.__fixtureWrites=(window.__fixtureWrites||0)+1};document.getElementById("mrAuth").hidden=true;document.getElementById("rt").style.display="block";document.getElementById("mrPilotBar").hidden=false;'
+def make_bootstrap():return 'window.MR_READY=Promise.resolve();window.MR_BOOT='+json.dumps({'user':{'id':'consultoria-fixture'},'state':state})+';window.MR_SAVE_STATE=()=>{window.__fixtureWrites=(window.__fixtureWrites||0)+1};document.getElementById("mrAuth").hidden=true;document.getElementById("rt").style.display="block";document.getElementById("mrPilotBar").hidden=false;'
 class Handler(SimpleHTTPRequestHandler):
  def __init__(self,*a,**kw):super().__init__(*a,directory=str(root),**kw)
  def log_message(self,*a):pass
  def do_GET(self):
   if self.path not in ['/','/index.html']:return super().do_GET()
+  bootstrap=make_bootstrap()
   html=(root/'index.html').read_text()
   html=re.sub(r'<script\b[^>]*src="(?:/config.local.js|https://cdn.jsdelivr.net/[^\"]+)"[^>]*></script>','',html)
   html=html.replace(re.findall(r'<script>([\s\S]*?)</script>',html)[0],bootstrap,1)
@@ -43,13 +44,22 @@ with sync_playwright() as p:
   for i,title in enumerate(['Quanto custa realizar meu serviço?','Quanto devo cobrar pelo meu serviço?','Entenda os números do seu negócio']):
    card=page.locator('.consult-card').nth(i);expect(card).to_contain_text(title);expect(card).to_contain_text('R$ 100');expect(card).to_contain_text('60 minutos')
    a=links.nth(i);u=urlparse(a.get_attribute('href'));assert u.scheme=='https' and u.netloc=='wa.me' and u.path=='/5531988415091'
-   text=parse_qs(u.query)['text'][0];assert title in text and 'R$ 100' in text and '60 minutos' in text and 'especialista MeuRitmo' in text and 'Giovanni' not in text
+   text=parse_qs(u.query)['text'][0];assert title in text and 'R$ 100' not in text and '60 minutos' not in text and 'especialista MeuRitmo' in text and 'Giovanni' not in text
+   assert text.startswith('Olá! Sou Profissional exemplo, da Negócio exemplo e gostaria de solicitar uma consultoria.\n\n*'+title+'*\n\n');assert card.locator('p').nth(1).inner_text() in text;assert text.endswith('Quais horários estão disponíveis?')
    assert a.get_attribute('target')=='_blank' and 'noopener' in a.get_attribute('rel')
   page.screenshot(path=str(output/'consultorias-celular.png'),full_page=True)
   for w in [320,390,1200]:
    page.set_viewport_size({'width':w,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),w
   page.set_viewport_size({'width':390,'height':844});page.locator('.hamb').click();page.locator('[data-tab="negocio"]').click();expect(page.locator('#frmFinPix')).to_be_visible()
   assert not page.evaluate('window.__fixtureWrites||0')
+  # Test missing names using fresh isolated fixture accounts (never real API).
+  for name,business,prefix in [('', 'Beta Biju','Olá! Sou do negócio Beta Biju'),('Roberta','','Olá! Sou Roberta'),('','','Olá! Uso o MeuRitmo'),('Roberta & <teste>','Beta & Biju','Olá! Sou Roberta & <teste>, da Beta & Biju')]:
+   state['settings'].update(preferredName=name,business=business)
+   page.reload();page.locator('.hamb').click();page.locator('[data-tab="consultorias"]').click()
+   u=urlparse(page.get_by_role('link',name='Solicitar consultoria',exact=True).first.get_attribute('href'));text=parse_qs(u.query)['text'][0]
+   assert text.startswith(prefix+' e gostaria'),text
+   assert page.locator('.consult-card script').count()==0
+
  assert not errors,errors;assert not outbound,outbound
  b.close()
 s.shutdown();print('PASS: isolated UI, navigation, WhatsApp links, prices, layout, no data writes or external requests')
