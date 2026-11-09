@@ -17,3 +17,8 @@ Runner tests/browser-consultorias.py usa conta fictícia apenas em memória e su
 Não enviou mensagem nem comprovou atendimento na conta WhatsApp. Proprietário deve conferir no seu celular a abertura da conversa. Não houve mudança SQL ou Supabase.
 
 Código parte de fix/expense-category-labels (f6403499), pois esta é a versão atualmente homologada. PR deve apontar para essa branch para manter a alteração de despesas rastreável e pendente. Não mesclar main ou publicar produção como parte deste pedido.
+
+
+## Revisão de identidade — 09/11/2026
+Proprietário corrigiu a marca para MeuRitmo (Automay pertence ao projeto anterior). Interface e mensagens passam a usar especialista MeuRitmo, sem personalização com Giovanni. Contato comercial e condições permanecem. O proprietário confirmou registro concedido de MeuRitmo; aplicado MeuRitmo® — Todos os direitos reservados nos rodapés do aplicativo, login, recuperação e agenda pública. Menu mostra MeuRitmo · Versão 0.10.25 e direitos.
+Teste de navegador repetido: mensagem com especialista, sem Giovanni, telefone/preço/duração, navegação, rodapés e versão; 320/390/1200px sem rolagem horizontal. CSP regenerada e conferida. Captura mobile inspecionada. Esta revisão textual não repetiu a suíte SQL/regressão já aprovada no commit anterior.

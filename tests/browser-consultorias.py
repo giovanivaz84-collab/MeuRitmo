@@ -38,12 +38,12 @@ with sync_playwright() as p:
  else:
   nav=page.locator('[data-tab]');keys=nav.evaluate_all('(els)=>els.map(e=>e.dataset.tab)');assert keys[keys.index('negocio')+1]=='consultorias'
   page.locator('[data-tab="consultorias"]').click();page.wait_for_timeout(400);expect(page.locator('.hamb')).to_have_attribute('aria-expanded','false')
-  expect(page.locator('#screen h2')).to_have_text('Consultorias')
+  expect(page.locator('#screen h2')).to_have_text('Consultorias');expect(page.locator('#screen')).to_contain_text('especialista MeuRitmo');assert 'Giovanni' not in page.locator('#screen').inner_text();expect(page.locator('.footer')).to_contain_text('MeuRitmo® — Todos os direitos reservados.');expect(page.locator('.sidefoot')).to_contain_text('Versão 0.10.25')
   links=page.get_by_role('link',name='Solicitar consultoria',exact=True);assert links.count()==3
   for i,title in enumerate(['Quanto custa realizar meu serviço?','Quanto devo cobrar pelo meu serviço?','Entenda os números do seu negócio']):
    card=page.locator('.consult-card').nth(i);expect(card).to_contain_text(title);expect(card).to_contain_text('R$ 100');expect(card).to_contain_text('60 minutos')
    a=links.nth(i);u=urlparse(a.get_attribute('href'));assert u.scheme=='https' and u.netloc=='wa.me' and u.path=='/5531988415091'
-   text=parse_qs(u.query)['text'][0];assert title in text and 'R$ 100' in text and '60 minutos' in text
+   text=parse_qs(u.query)['text'][0];assert title in text and 'R$ 100' in text and '60 minutos' in text and 'especialista MeuRitmo' in text and 'Giovanni' not in text
    assert a.get_attribute('target')=='_blank' and 'noopener' in a.get_attribute('rel')
   page.screenshot(path=str(output/'consultorias-celular.png'),full_page=True)
   for w in [320,390,1200]:
