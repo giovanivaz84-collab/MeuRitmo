@@ -59,3 +59,10 @@ Giovanni aprovou a primeira versão e decidiu adiar implementação real para pe
 ## 9. Continuidade entre chats
 Giovanni relatou já estar no quinto chat e pediu que todo o conhecimento disponível ficasse dentro do repositório MeuRitmo.
 Decisão: centralizar índice, histórico, pendências e links, atualizar ao fim de cada etapa e registrar limites. Este histórico preserva as discussões disponíveis, sem prometer recuperar conversas inacessíveis ou arquivos que nunca foram entregues.
+
+
+## 10. Consultorias — 09/11/2026
+Giovanni aprovou três sessões de R$100/60 minutos: calcular o custo de um serviço; definir o preço de um serviço com custos conhecidos; interpretar a página Resultados de um período (material comprado versus consumido, margem de contribuição, resultado e ponto de equilíbrio). A discussão usou ferramentas de diagnóstico para propor problemas; não houve pesquisa de mercado comprovando demanda.
+Pedido executado: página Consultorias imediatamente abaixo de Meu Negócio. Cada botão Solicitar consultoria abre WhatsApp comercial fornecido por Giovanni (31 98841-5091) com mensagem específica, preço e duração. Usuário confere e envia; venda e combinação do atendimento ocorrem na conversa. Sem cobrança ou reserva automática e sem envio de dados financeiros.
+Código: branch feat/consultorias-whatsapp, commit 002efd311ae3ee5dde8cc1087617ffed4f7e9dc3, PR #6 em rascunho contra fix/expense-category-labels (base inclui PR #4 ainda pendente). Teste de navegador isolado passou em 320/390/1200px; links, menu, valores, retorno a Meu Negócio, nenhuma escrita/API/WhatsApp; 63 verificações offline e CSP passaram. Revisão visual de captura mobile realizada. Não houve envio de mensagem real.
+Publicado somente na homologação https://meuritmo-seguranca-qa.vercel.app , deploy READY dpl_6kx6ztxnyAD8ZxPc16PtoU471jtz; conteúdo servido idêntico ao testado. Produção não atualizada. Aguarda conferência do proprietário no celular e planejamento de incorporação/liberação. EAP específica em docs/CONSULTORIAS.md na branch da funcionalidade.

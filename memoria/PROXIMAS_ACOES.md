@@ -26,3 +26,11 @@ Registro em 07/11/2026, não um monitoramento automático. Antes de executar, co
 Giovanni não é programador e usa principalmente celular. Dar links diretos e passos curtos quando uma ação manual for necessária. Executar autonomamente o que estiver autorizado; perguntar somente por informação/permissão realmente necessária. Não presumir acesso ao computador.
 Separar dados fictícios de reais, homologação de produção e aprovação visual de teste técnico.
 Após cada entrega, atualizar este documento e o histórico com commit/ambiente/testes, incluindo o que ficou pendente.
+
+
+## Atualização — 09/11/2026: consultorias
+- [x] Implementar as três consultorias aprovadas e os links WhatsApp no QA, commit 002efd3, PR #6.
+- [x] Validar navegação/links/layout em fixture sem dados reais e repetir suíte offline/CSP; verificar publicação QA.
+- [ ] Giovanni conferir no celular a página e a abertura da conversa (mensagem não foi enviada no teste).
+- [ ] Planejar incorporação do PR #6 após resolver sua base PR #4, mantendo liberação de produção separada.
+Detalhes em HISTORICO.md, seção 10. Cobrança/venda de consultoria combinada via WhatsApp; não há checkout ou agendamento automático.

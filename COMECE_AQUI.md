@@ -20,3 +20,7 @@ Ao encerrar cada etapa: registrar decisão do proprietário, arquivos/commit, am
 
 ## Limite do registro
 Consolidação técnica e de decisões a partir do histórico disponível nesta conversa e dos documentos/PRs do GitHub. Não é transcrição literal nem recuperação integral dos quatro chats anteriores. Itens ausentes não devem ser inventados. Conteúdo apenas no computador temporário ou em links antigos não é considerado preservado, salvo quando copiado para o repositório.
+
+
+## Última entrega — 09/11/2026
+Página Consultorias no aplicativo QA, com três opções de R$100/60min e solicitação por WhatsApp. Consulte memoria/HISTORICO.md seção 10 e memoria/PROXIMAS_ACOES.md. Código no PR #6, branch feat/consultorias-whatsapp; ainda não incorporado à main nem publicado no piloto de produção.
