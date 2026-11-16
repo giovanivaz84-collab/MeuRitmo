@@ -31,6 +31,15 @@ Após cada entrega, atualizar este documento e o histórico com commit/ambiente/
 ## Atualização — 09/11/2026: consultorias
 - [x] Implementar as três consultorias aprovadas e os links WhatsApp no QA, commit 002efd3, PR #6.
 - [x] Validar navegação/links/layout em fixture sem dados reais e repetir suíte offline/CSP; verificar publicação QA.
-- [ ] Giovanni conferir no celular a página e a abertura da conversa (mensagem não foi enviada no teste).
+- [x] Giovanni confirmou no celular a abertura da conversa e a personalização com/sem nome pessoal e negócio.
 - [ ] Planejar incorporação do PR #6 após resolver sua base PR #4, mantendo liberação de produção separada.
 Detalhes em HISTORICO.md, seção 10. Cobrança/venda de consultoria combinada via WhatsApp; não há checkout ou agendamento automático.
+
+
+## Atualização — 16/11/2026: skills e verificação
+Duas skills instaladas em pasta isolada; 63 verificações offline, CSP e navegador consultorias passaram. Ver [relatório](../docs/VERIFICACAO_2026-11-16.md) e [manifesto](../ferramentas/skills/installation-manifest.json).
+- [x] Instalar email-best-practices e webapp-testing, registrar origens e hashes.
+- [x] Conferir deploys e situação Supabase; produção não alterada.
+- [ ] Confirmar conclusão da retomada do Supabase QA (COMING_UP no último retorno; SQL ainda indisponível).
+- [ ] Cadastrar conexão PostgreSQL QA por canal seguro e preparar destino para backup integral. Sem senha no chat.
+- [ ] Diagnosticar spam com cabeçalhos da mensagem externa; skill não identificou a causa por si só.

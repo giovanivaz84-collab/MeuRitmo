@@ -1,0 +1,49 @@
+{
+  "installed_at": "2026-11-16",
+  "cli": "skills@1.9.0",
+  "scope": "local, isolated from application",
+  "sources": {
+    "email-best-practices": {
+      "source": "resend/email-best-practices",
+      "commit": "cf5438cf10970d715dd204de721ffc89869d8f6d",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "865ee2b31418846f0076244970d8517c87a605e3b8affa5fd1894a8a7975237c"
+    },
+    "webapp-testing": {
+      "source": "anthropics/skills",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "sourceType": "github",
+      "skillPath": "skills/webapp-testing/SKILL.md",
+      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d"
+    }
+  },
+  "files": {
+    ".agents/skills/email-best-practices/.github/workflows/sync-skills.yml": "985b5a40d693c79ad19a229429ede782d5ca10fb8d9b5aeb2e1fa4a5198a8b60",
+    ".agents/skills/email-best-practices/README.md": "d24c8ee601c12512d349fb88c4b8f1d8c69776cb999e4e0e31997a8dbbad61d2",
+    ".agents/skills/email-best-practices/SKILL.md": "f1b957138619784e2c22f7ae689bde6e903a8134ee52d626d8846809382ef0c8",
+    ".agents/skills/email-best-practices/references/accessibility.md": "bda4563062562f60acaddae95d422e533f894b453eb2d41c5ce370e202e3bc47",
+    ".agents/skills/email-best-practices/references/compliance.md": "8e4e695118713593c0ddbf4ebeeebae1f5c1362d98e7884ea03930749f17ff42",
+    ".agents/skills/email-best-practices/references/deliverability.md": "f98bc3072c780deccf15fd128dcbd134663811264a3cec5c9fbb9c7d7ab7e503",
+    ".agents/skills/email-best-practices/references/email-capture.md": "231644ab8e24464aae1455a934b77ecfdffeaad2a17ef4ee1c84b80f118eb9f0",
+    ".agents/skills/email-best-practices/references/email-types.md": "f73a80274bfab6f356de35703c23e946941bf97f8d261a13f1bf3e2c3e71f3fc",
+    ".agents/skills/email-best-practices/references/list-management.md": "2578129410450a562e9f0ec3f26e69da24e8eb75255f63737b3c251ca58bd77b",
+    ".agents/skills/email-best-practices/references/marketing-emails.md": "6b05077c614f419b51e792638303ecd184c8c2ec7411b5c0667c3e7234869a05",
+    ".agents/skills/email-best-practices/references/sending-reliability.md": "732fe1d380c76411b70b4eb913d95d289c05bd25a7724897222ae7ae1e50962a",
+    ".agents/skills/email-best-practices/references/transactional-email-catalog.md": "31e8f776dadf2f0cf4a915752fd168b6d7be36b5d1cdc16f2d0efae74e21f9ee",
+    ".agents/skills/email-best-practices/references/transactional-emails.md": "c9b94a17aac6e11ad4d9209228f911e294abe65906ef35f409ffba5727ee7a47",
+    ".agents/skills/email-best-practices/references/webhooks-events.md": "fb135c1801dd3fd1b5a13c193ff54b0d4bc147226e3e70cddee779c17ed8086d",
+    ".agents/skills/email-best-practices/tests/README.md": "8efb39ea6c0046fcbc076a09746c8a30932d72e0b5d7ad126b86df209f0d627e",
+    ".agents/skills/email-best-practices/tests/scenarios/01-spam-deliverability.md": "223d8f1667a42e7cca7879a08e787af741257b650c861d03008671c2dfc658ba",
+    ".agents/skills/email-best-practices/tests/scenarios/02-multi-region-compliance.md": "8479a2e19adb9f6d001173db2f600cfa06ee43b1ce3db6a528ce0210becfd0e5",
+    ".agents/skills/email-best-practices/tests/scenarios/03-retry-idempotency.md": "3afbc67e83e9d835961e452733d588b08d45e9d97c6560fe0164ecb9f771ec39",
+    ".agents/skills/email-best-practices/tests/scenarios/04-webhook-bounce-handling.md": "bca45c0ea8086cfd0d75762e675ed9bedd46be71b2cbc560aaf72894d8f1d1a7",
+    ".agents/skills/email-best-practices/tests/scenarios/05-new-saas-email-plan.md": "426a69f57c85b83147f86d2db340b9473022c246b57a589a6d1aeed3cfa0fabd",
+    ".agents/skills/webapp-testing/LICENSE.txt": "bc6b3af2f331cbc7fb0da1344efb2cbe5877a31498b4d70dbc7000f3405a1362",
+    ".agents/skills/webapp-testing/SKILL.md": "51b7349e77ec63b7744a6f63647e7566a0b4d2e301121cc10e8c2113af6556a2",
+    ".agents/skills/webapp-testing/examples/console_logging.py": "ea46877289acb82da7e7ce59d0bc37c8977cd57e2a006d0c88d7a1c625bf95da",
+    ".agents/skills/webapp-testing/examples/element_discovery.py": "d63c89604a22f8845d724e95dda45db49b1bf57c25ce0a83afbb7b8da3d402f0",
+    ".agents/skills/webapp-testing/examples/static_html_automation.py": "9d533aafb875ee3ab8b8ebf8f5b9003ac8d999da3d09b285cce252e623140064",
+    ".agents/skills/webapp-testing/scripts/with_server.py": "b0dcf4918935b795f4eda9821579b9902119235ff4447f687a30286e7d0925fd"
+  }
+}
