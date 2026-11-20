@@ -80,3 +80,11 @@ Código b00707f035aa8d94fad8632a0d791f287f6e4a08, branch feat/consultorias-whats
 
 ## Continuidade — 16/11/2026
 Giovanni autorizou instalar as skills necessárias e avançar na preparação da liberação. Instaladas email-best-practices (Resend) e webapp-testing (Anthropic), isoladas do app, com manifesto de origem/hashes. Repetidas 63 verificações locais, CSP e ensaio de consultorias, todos passaram. Deploys Vercel QA e piloto mantidos. Supabase QA e piloto estavam INACTIVE; solicitada retomada apenas QA, aceita e ainda COMING_UP. Banco piloto não foi reativado. SQL de inventário indisponível durante inicialização. Backup integral permanece sem conexão segura/destino preparados e sem execução. Modelo de e-mail foi revisto, sem alteração ou diagnóstico comprovado de spam. Relatório em docs/VERIFICACAO_2026-11-16.md. Skills instaladas não representam funcionalidade nova, backup realizado ou autorização para contratar serviços/publicar produção.
+
+
+## Quatro correções de acessibilidade — 20/11/2026
+Após auditoria com Astryx 0.7.16 via CLI oficial, Giovanni autorizou corrigir apenas menu fechado no computador, teclado no menu, rótulos dos formulários e contrastes baixos. Não autorizou redesign amplo, React ou mudança de regras.
+Implementação na branch fix/a11y-four-findings, commit eb5d0ba8cc2205ff51d725f5d7a51750941e0bee, PR #8 em rascunho contra feat/consultorias-whatsapp. Documento detalhado e EAP por entrega: docs/CORRECOES_ACESSIBILIDADE.md nessa branch.
+Menu fechado usa hidden visibility/inert; aberto contém foco, torna fundo inert, fecha com Escape e devolve foco. Labels/ajudas ligadas aos campos preservando valores/validações. Texto secundário e gradiente de Resultados escurecidos, sem alterar tamanhos ou cálculo.
+Testes específicos de navegador em 320/390/1280 passaram, inclusive teclado, labels e contraste nos pares corrigidos; consultorias preservadas; 63 verificações locais e CSP passaram. Capturas inspecionadas. Não equivale a auditoria WCAG completa/VoiceOver/TalkBack/Safari ou ensaio de todos os fluxos remotos.
+Publicado somente no QA: dpl_Hw9y2My5uJhAFiCWmsyRKtkgsKRA, READY; HTTP 200, HTML idêntico ao testado e CSP conferidos. Produção e Supabase não alterados. Falta aceite visual do proprietário para esta revisão; backup e e-mail continuam etapas separadas.

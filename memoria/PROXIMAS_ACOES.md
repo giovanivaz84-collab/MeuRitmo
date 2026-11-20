@@ -43,3 +43,10 @@ Duas skills instaladas em pasta isolada; 63 verificações offline, CSP e navega
 - [ ] Confirmar conclusão da retomada do Supabase QA (COMING_UP no último retorno; SQL ainda indisponível).
 - [ ] Cadastrar conexão PostgreSQL QA por canal seguro e preparar destino para backup integral. Sem senha no chat.
 - [ ] Diagnosticar spam com cabeçalhos da mensagem externa; skill não identificou a causa por si só.
+
+
+## Atualização — 20/11/2026: quatro correções aprovadas
+- [x] Corrigir menu no desktop, teclado, associação de labels e contrastes; testes e publicação exclusivos em QA, PR #8.
+- [ ] Proprietário conferir esta revisão na homologação.
+- [ ] Planejar incorporação respeitando a cadeia de PRs (#8 depende de #6, que depende de #4). Não liberar produção antes dos critérios de backup/publicação.
+Ver HISTORICO.md e docs/CORRECOES_ACESSIBILIDADE.md na branch fix/a11y-four-findings.
