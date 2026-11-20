@@ -50,3 +50,9 @@ Duas skills instaladas em pasta isolada; 63 verificações offline, CSP e navega
 - [ ] Proprietário conferir esta revisão na homologação.
 - [ ] Planejar incorporação respeitando a cadeia de PRs (#8 depende de #6, que depende de #4). Não liberar produção antes dos critérios de backup/publicação.
 Ver HISTORICO.md e docs/CORRECOES_ACESSIBILIDADE.md na branch fix/a11y-four-findings.
+
+
+## Atualização — 20/11/2026: acabamento visual
+- [x] Aplicar acabamento somente CSS e testar em homologação, PR #9; scripts/HTML fora de style idênticos à base.
+- [ ] Proprietário conferir o novo acabamento no celular; não interpretar publicação QA como aceite.
+- [ ] Preservar cadeia de PRs: #9 sobre #8, sobre #6, sobre #4; liberação de produção continua condicionada às etapas já registradas.
