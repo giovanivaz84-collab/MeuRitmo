@@ -1,0 +1,16 @@
+MeuRitmo — descritivo funcional e benefícios
+Data: 23/11/2026. Material editorial para revisão; não comprova lançamento/publicação.
+
+Fontes consultadas:
+- docs/treinamento-e-operacao: COMECE_AQUI.md, memoria/MAPA.md, memoria/PROXIMAS_ACOES.md, ENTREGA_TECNICA.md e treinamento/README.md.
+- Código local implementado da cadeia de homologação: funções de Serviços, Clientes, Dinheiro, Resultados, Meu Negócio e Consultorias, em index.html.
+- Confirmações do proprietário nesta conversa: login externo, recuperação, edição do nome, mensagens das consultorias e decisão de conservar o acabamento anterior.
+
+Limites:
+Não houve nova consulta ao deploy Vercel nem teste de todas as funções nesta etapa editorial. Não afirmar paridade automática entre documentação, homologação e produção.
+O catálogo é um descritivo comercial funcional, não um inventário técnico exaustivo de todas as ações/estados internos.
+Não incorporar assinaturas de 14 dias, painel administrativo, antecipação de recebíveis de assinantes ou novos layouts: são propostas/etapas futuras ou descartadas.
+As consultorias explicam margem e ponto de equilíbrio; isso não significa que todos esses indicadores sejam calculados automaticamente por um painel específico do app.
+Pendências históricas de backup/restauração, entregabilidade e liberação segura continuam pendentes; o PDF não as resolve.
+
+Verificação do artefato: 8 páginas; texto extraível; caixas de texto dentro da página; inspeção visual da capa e da página final. Nenhuma mudança no aplicativo.
