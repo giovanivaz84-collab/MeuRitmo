@@ -24,3 +24,7 @@ Consolidação técnica e de decisões a partir do histórico disponível nesta 
 
 ## Última entrega — 09/11/2026
 Página Consultorias no aplicativo QA, com três opções de R$100/60min e solicitação por WhatsApp. Consulte memoria/HISTORICO.md seção 10 e memoria/PROXIMAS_ACOES.md. Código no PR #6, branch feat/consultorias-whatsapp; ainda não incorporado à main nem publicado no piloto de produção.
+
+## Dossiê para investidor · 23/11/2026
+
+[MeuRitmo — Do cadastro ao fechamento do mês](materiais/dossie-investidor/MeuRitmo_Dossie_Investidor.pdf). O [texto editável](materiais/dossie-investidor/Dossie_MeuRitmo.md) descreve a jornada e o caso fictício. As evidências e os limites desta entrega estão [no registro do material](materiais/dossie-investidor/README.md).
