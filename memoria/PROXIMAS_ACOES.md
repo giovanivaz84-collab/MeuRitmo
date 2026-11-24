@@ -56,3 +56,8 @@ Ver HISTORICO.md e docs/CORRECOES_ACESSIBILIDADE.md na branch fix/a11y-four-find
 - [x] Aplicar acabamento somente CSS e testar em homologação, PR #9; scripts/HTML fora de style idênticos à base.
 - [ ] Proprietário conferir o novo acabamento no celular; não interpretar publicação QA como aceite.
 - [ ] Preservar cadeia de PRs: #9 sobre #8, sobre #6, sobre #4; liberação de produção continua condicionada às etapas já registradas.
+
+## Atualização — 23/11/2026: recuperação de dados QA
+- [x] Backup no computador do proprietário, restauração em destino vazio separado, comparação dos cinco conjuntos de registros e login de uma conta restaurada com leitura exclusiva dos próprios registros. Ver [registro do ensaio](../RECUPERACAO_COMPLETA.md).
+- [ ] Registrar confirmação por e-mail desde a criação de conta externa no QA e observar entregabilidade.
+- [ ] Repetir, na homologação destinada ao piloto, serviço → reserva → confirmação → conclusão → registro financeiro → novo acesso com registro persistido, com contas de teste e sem cobrança real.
