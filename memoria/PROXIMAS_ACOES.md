@@ -1,13 +1,20 @@
 # Estado e próximas ações
 
-Registro em 07/11/2026, não um monitoramento automático. Antes de executar, conferir estado real dos PRs/deploys.
+Atualizado em 23/11/2026. Antes de publicar, conferir o estado atual dos PRs e deploys.
 
-## Aplicativo antes de ampliar o piloto
-- [ ] Concluir backup integral e ensaio de restauração em destino separado; ler RECUPERACAO_COMPLETA.md.
-- [ ] Resolver entrega de mensagens no spam antes de ampliar os convites. Envio externo e acesso já foram confirmados por Giovanni; distinguir recebimento de boa entregabilidade.
+## Piloto funcional em homologação
+
+A etapa 1 passou em 23/11/2026. Os três critérios e a cobertura de cada ensaio estão no [relatório](../docs/VALIDACAO_ETAPA_1_PILOTO.md).
+
+- [x] Exportar e restaurar o backup em ambiente separado e validar login. Ver [ensaio de recuperação](../RECUPERACAO_COMPLETA.md).
+- [x] Confirmar o cadastro pelo e-mail recebido por uma pessoa de fora da equipe.
+- [x] Validar a reserva pública, a confirmação, a conclusão e a persistência do recebimento em homologação.
+- [ ] Conduzir o piloto fechado e gratuito com contas individuais em homologação. Acompanhar a entrega de e-mails e colher feedback do fluxo.
+
+## Aplicativo antes da publicação em produção
 - [ ] Revisar PR #4 de categorias de despesa, atualmente em rascunho. Aprovado no produto e presente no QA; incorporação pendente.
 - [ ] Preparar liberação controlada das correções no destino: banco, frontend, URLs/Auth, SMTP e templates. Conferir PUBLICACAO_SEGURA.md. Não há publicação de produção comprovada nesta entrega.
-- [ ] Após a liberação, repetir fluxos essenciais no destino correto e organizar o piloto de dez pessoas com contas individuais e feedback.
+- [ ] Após a liberação de produção, repetir os fluxos essenciais no ambiente publicado.
 - [ ] Não declarar validação completa dos 106 testes históricos: recuperar fontes faltantes ou explicitar cobertura disponível.
 
 ## Treinamento
@@ -59,5 +66,5 @@ Ver HISTORICO.md e docs/CORRECOES_ACESSIBILIDADE.md na branch fix/a11y-four-find
 
 ## Atualização — 23/11/2026: recuperação de dados QA
 - [x] Backup no computador do proprietário, restauração em destino vazio separado, comparação dos cinco conjuntos de registros e login de uma conta restaurada com leitura exclusiva dos próprios registros. Ver [registro do ensaio](../RECUPERACAO_COMPLETA.md).
-- [ ] Registrar confirmação por e-mail desde a criação de conta externa no QA e observar entregabilidade.
-- [ ] Repetir, na homologação destinada ao piloto, serviço → reserva → confirmação → conclusão → registro financeiro → novo acesso com registro persistido, com contas de teste e sem cobrança real.
+- [x] Confirmar cadastro completo de conta externa no QA. O e-mail chegou à caixa de entrada do Zimbra no caso testado.
+- [x] Repetir serviço, reserva, confirmação, conclusão e registro financeiro na homologação. O registro permaneceu disponível após novo login. Ver [resultado da etapa 1](../docs/VALIDACAO_ETAPA_1_PILOTO.md).
