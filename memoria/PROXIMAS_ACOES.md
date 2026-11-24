@@ -9,6 +9,7 @@ A etapa 1 passou em 23/11/2026. Os três critérios e a cobertura de cada ensaio
 - [x] Exportar e restaurar o backup em ambiente separado e validar login. Ver [ensaio de recuperação](../RECUPERACAO_COMPLETA.md).
 - [x] Confirmar o cadastro pelo e-mail recebido por uma pessoa de fora da equipe.
 - [x] Validar a reserva pública, a confirmação, a conclusão e a persistência do recebimento em homologação.
+- [x] Publicar a versão final de homologação da branch `release/piloto-fechado` (`eb5d0ba`) e repetir o fluxo completo no endereço de testes.
 - [ ] Conduzir o piloto fechado e gratuito com contas individuais em homologação. Acompanhar a entrega de e-mails e colher feedback do fluxo.
 
 ## Aplicativo antes da publicação em produção

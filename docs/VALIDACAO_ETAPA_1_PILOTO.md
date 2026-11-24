@@ -22,6 +22,19 @@ Em 23/11/2026, os três critérios combinados passaram no ambiente de homologaç
 
 O teste usou o Supabase QA `qcanceyfwzezvsoimvlc` e dados fictícios. O ambiente de restauração foi usado somente no ensaio anterior. O código, a configuração de publicação e a produção ficaram intactos durante esta validação.
 
+## Versão final para o piloto fechado
+
+A versão de referência para o piloto foi publicada em 23/11/2026 no projeto Vercel `meuritmo-seguranca-qa`. O endereço de homologação passou a servir o deploy `dpl_CWsBLSCQBeKEXe4RrtWqN4wuvQnn`, da branch [release/piloto-fechado](https://github.com/giovanivaz84-collab/MeuRitmo/tree/release/piloto-fechado), commit [`eb5d0ba`](https://github.com/giovanivaz84-collab/MeuRitmo/commit/eb5d0ba8cc2205ff51d725f5d7a51750941e0bee). O Supabase de homologação continua atendendo as contas e os dados do piloto.
+
+- Escopo consolidado. Proteções de segurança e isolamento pelo banco, recuperação de senha, tela Dinheiro, categorias de despesa, consultorias e quatro ajustes de acessibilidade. A interface usa como referência a revisão anterior ao acabamento CSS do PR #9.
+- Verificação antes de publicar. As 23 regressões, 16 verificações de esquema, quatro testes de segurança do frontend, 20 verificações de segurança no banco, conferência de cabeçalhos e testes de navegador de acessibilidade e consultorias passaram.
+- Verificação depois de publicar. Seis arquivos servidos corresponderam aos arquivos da branch. A configuração pública apontou para o Supabase QA e os cabeçalhos de segurança foram conferidos no endereço de homologação.
+- Novo ensaio hospedado `1c580a`. Em Chromium de 390 × 844 px, duas contas fictícias confirmaram criação do serviço, reserva pública, confirmação na Agenda, indisponibilidade do horário confirmado, conclusão, persistência de recebimento fictício após novo login e visibilidade dos próprios registros. Nenhum erro de JavaScript foi registrado.
+- A confirmação externa via Zimbra e a restauração são os ensaios anteriores registrados acima. Durante o piloto gratuito, acompanhar a entrega de e-mail dos demais participantes.
+- A publicação ocorreu exclusivamente no projeto de homologação. A consulta à Vercel confirmou que o endereço oficial segue vinculado ao deploy `dpl_2QS9RotgpZRC3LRYL4YkX4edh6yF`. A branch `main` segue no commit `b9d9932`.
+
+[Link para os participantes](https://meuritmo-seguranca-qa.vercel.app/)
+
 ## Acompanhamento do piloto
 
 - Usar o endereço de homologação com contas individuais. A etapa é gratuita e voltada a observar o cadastro e o uso real do aplicativo.
