@@ -11,3 +11,7 @@ O projeto Vercel `meuritmo-piloto` serve a versão aprovada para o piloto. [Ende
 - Retorno. O deploy anterior do mesmo projeto é `dpl_2QS9RotgpZRC3LRYL4YkX4edh6yF`. O painel de Deployments permite voltar a esse frontend. Isso preserva a possibilidade de retorno do código. As duas contas removidas e os respectivos registros foram apagados por decisão do proprietário. [Deployments na Vercel](https://vercel.com/giovanivaz84-4135/meuritmo-piloto/deployments)
 
 O ambiente de homologação e o [relatório do piloto](VALIDACAO_ETAPA_1_PILOTO.md) continuam disponíveis para reproduzir os testes.
+
+## Modelos de e-mail
+
+Os modelos de confirmação de conta e recuperação de senha foram preparados e conferidos em tela pequena. A ativação em produção é feita em Authentication → Email Templates no Supabase. Veja [os modelos e as instruções](../emails/README.md).
