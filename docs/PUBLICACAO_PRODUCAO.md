@@ -14,4 +14,4 @@ O ambiente de homologação e o [relatório do piloto](VALIDACAO_ETAPA_1_PILOTO.
 
 ## Modelos de e-mail
 
-Os modelos de confirmação de conta e recuperação de senha foram preparados e conferidos em tela pequena. A ativação em produção é feita em Authentication → Email Templates no Supabase. Veja [os modelos e as instruções](../emails/README.md).
+Os modelos de confirmação de conta e recuperação de senha foram preparados e conferidos em tela pequena. Em 26/11/2026, Giovanni confirmou o salvamento dos dois modelos no Supabase oficial. A primeira entrega de cada mensagem ainda precisa ser validada. Veja [os modelos e as instruções](../emails/README.md).

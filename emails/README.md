@@ -15,4 +15,4 @@ Os modelos usam o logotipo do aplicativo e um botão para a ação esperada em c
 
 Preserve `{{ .ConfirmationURL }}` no botão. O Supabase insere o endereço de confirmação ou recuperação no momento do envio. O logo usa a URL pública do MeuRitmo e tem texto alternativo. Preserve `/assets/meuritmo-logo.png` em futuras publicações da Vercel.
 
-A prévia foi conferida em Chromium nas larguras de 320, 390 e 720 px e com a imagem bloqueada. A instalação dos modelos e um envio real no Supabase oficial ainda precisam ser confirmados. O modelo anterior de recuperação, aprovado em homologação, segue no histórico da branch de publicação.
+A prévia foi conferida em Chromium nas larguras de 320, 390 e 720 px e com a imagem bloqueada. Em 26/11/2026, Giovanni confirmou que salvou os dois modelos no Supabase oficial após ativar o SMTP personalizado. O envio real em produção ainda precisa ser validado. O modelo anterior de recuperação, aprovado em homologação, segue no histórico da branch de publicação.
