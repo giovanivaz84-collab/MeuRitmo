@@ -1,5 +1,7 @@
 # MeuRitmo — validação da etapa 1 do piloto
 
+> A versão aprovada também está no endereço oficial. Ver [registro e verificações em produção](PUBLICACAO_PRODUCAO.md).
+
 Em 23/11/2026, os três critérios combinados passaram no ambiente de homologação. O MeuRitmo está pronto para o teste funcional fechado e gratuito nesse ambiente.
 
 [Ambiente de homologação do MeuRitmo](https://meuritmo-seguranca-qa.vercel.app/)

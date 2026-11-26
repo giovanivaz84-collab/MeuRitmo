@@ -2,6 +2,15 @@
 
 Atualizado em 23/11/2026. Antes de publicar, conferir o estado atual dos PRs e deploys.
 
+## Piloto no endereço oficial
+
+A versão aprovada foi publicada em [meuritmo-piloto.vercel.app](https://meuritmo-piloto.vercel.app/) e está pronta para o primeiro cadastro. Ver [publicação e ponto de retorno](../docs/PUBLICACAO_PRODUCAO.md).
+
+- [x] Reativar o Supabase oficial, zerar os dados antigos com confirmação do proprietário e aplicar a migração de segurança.
+- [x] Publicar o commit aprovado e conferir os arquivos, a conexão e as telas públicas.
+- [ ] Confirmar o primeiro cadastro real em produção. Após o acesso, conferir reserva, conclusão e recebimento com uma pessoa, depois ampliar para as dez.
+- [ ] Investigar a entrega no spam quando houver cabeçalhos de uma mensagem afetada.
+
 ## Piloto funcional em homologação
 
 A etapa 1 passou em 23/11/2026. Os três critérios e a cobertura de cada ensaio estão no [relatório](../docs/VALIDACAO_ETAPA_1_PILOTO.md).
@@ -12,10 +21,10 @@ A etapa 1 passou em 23/11/2026. Os três critérios e a cobertura de cada ensaio
 - [x] Publicar a versão final de homologação da branch `release/piloto-fechado` (`eb5d0ba`) e repetir o fluxo completo no endereço de testes.
 - [ ] Conduzir o piloto fechado e gratuito com contas individuais em homologação. Acompanhar a entrega de e-mails e colher feedback do fluxo.
 
-## Aplicativo antes da publicação em produção
+## Acompanhamentos técnicos
 - [ ] Revisar PR #4 de categorias de despesa, atualmente em rascunho. Aprovado no produto e presente no QA; incorporação pendente.
-- [ ] Preparar liberação controlada das correções no destino: banco, frontend, URLs/Auth, SMTP e templates. Conferir PUBLICACAO_SEGURA.md. Não há publicação de produção comprovada nesta entrega.
-- [ ] Após a liberação de produção, repetir os fluxos essenciais no ambiente publicado.
+- [x] Publicar as correções aprovadas no endereço oficial. Conferir [publicação em produção](../docs/PUBLICACAO_PRODUCAO.md).
+- [ ] Validar entrega de confirmação de cadastro e recuperação no endereço oficial com uma conta nova do piloto.
 - [ ] Não declarar validação completa dos 106 testes históricos: recuperar fontes faltantes ou explicitar cobertura disponível.
 
 ## Treinamento
