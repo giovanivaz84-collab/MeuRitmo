@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>MeuRitmo | Painel do piloto</title>
+<link rel="stylesheet" href="./styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0" integrity="sha384-sswy/fskVqlKgAPomlHiO13oYoOHIdx4y/lsMDp/rQ3loCXIcRpV4U4rp2TVCqKj" crossorigin="anonymous"></script>
+<script defer src="./config.js"></script>
+<script defer src="./panel.js"></script>
+</head>
+<body>
+<main>
+  <header class="brand"><strong>Meu<span>Ritmo</span></strong><p>Área do proprietário</p></header>
+  <h1>Painel do piloto</h1>
+  <form id="login" aria-label="Entrada do proprietário">
+    <p>Entre com a sua conta do MeuRitmo autorizada para este painel.</p>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username" autocapitalize="none" inputmode="email" maxlength="254" required>
+    <label for="password">Senha</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button type="submit" id="enter">Entrar no painel</button>
+    <a href="https://meuritmo-piloto.vercel.app/recovery.html">Esqueci minha senha</a>
+  </form>
+  <p id="notice" role="status" aria-live="polite"></p>
+  <section id="dashboard" aria-label="Indicadores do piloto" hidden>
+    <p id="accounts"></p>
+    <div class="cards">
+      <article><h2>Quem entrou</h2><strong id="signed">0</strong><p>Contas com e-mail confirmado e pelo menos um acesso.</p></article>
+      <article><h2>Quem fez algo no app</h2><strong id="used">0</strong><p>Contas com mudança salva em serviços ou agendamentos, ou com registros anteriores que comprovam uso.</p></article>
+      <article><h2>Quem usou nos últimos 7 dias</h2><strong id="recent">0</strong><p>Contas com ações salvas nos últimos 7 dias. Não é uma contagem de quem está online.</p></article>
+    </div>
+    <p id="coverage" class="muted"></p>
+    <p id="updated" class="muted"></p>
+    <h2>Contatos dos profissionais</h2>
+    <p class="muted">Nome e WhatsApp cadastrados em Meu Negócio. O piloto não acompanha assinaturas.</p>
+    <ul id="participants" aria-label="Profissionais com e-mail confirmado"></ul>
+    <div class="toolbar"><button type="button" id="refresh">Atualizar</button><button type="button" class="outline" id="exit">Sair</button></div>
+  </section>
+</main>
+</body>
+</html>
