@@ -2,6 +2,13 @@
 
 Atualizado em 23/11/2026. Antes de publicar, conferir o estado atual dos PRs e deploys.
 
+## Diagnóstico público para o piloto
+
+Versão 4 aprovada pelo proprietário e liberada para qualquer pessoa com o link em 05/12/2026. A página apresenta oito perguntas, comenta os pontos de atenção nas respostas e mostra exemplos do MeuRitmo com as artes aprovadas dos carrosséis. O botão **Testar grátis** abre o aplicativo oficial. [Diagnóstico MeuRitmo](https://diagnostico-meuritmo.giovani-vaz84.chatgpt.site)
+
+- [x] Verificar acesso anônimo à página, aos arquivos do questionário e às imagens. Conferir resposta HTTP do aplicativo oficial.
+- [ ] Giovanni compartilhar o link no Instagram e no status do WhatsApp quando desejar e observar as primeiras respostas e cadastros.
+
 ## Piloto no endereço oficial
 
 A versão aprovada foi publicada em [meuritmo-piloto.vercel.app](https://meuritmo-piloto.vercel.app/) e está pronta para o primeiro cadastro. Ver [publicação e ponto de retorno](../docs/PUBLICACAO_PRODUCAO.md).
