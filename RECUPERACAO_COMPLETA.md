@@ -1,4 +1,16 @@
-# Ensaio de recuperação completa — pré-verificação
+# Ensaio de recuperação do MeuRitmo QA
+
+## Atualização de 23/11/2026 — ensaio de restauração QA aprovado
+
+Origem: MeuRitmo QA RLS (`qcanceyfwzezvsoimvlc`). Destino vazio separado: MeuRitmo – Restauração QA (`mrxgnfjyfmpzjjrytmtd`), criado com autorização e cotação de US$ 0/mês. PostgreSQL 17. O esquema revisado do MeuRitmo foi preparado no destino antes da importação.
+
+- O proprietário exportou o banco no Windows. O arquivo ficou no computador dele, com índice e integridade SHA-256 conferidos na importação.
+- O PowerShell restaurou em uma transação os dados das cinco tabelas do escopo. Origem e destino tinham 9 usuários, 9 identidades, 9 estados do aplicativo, 9 perfis e 16 registros de controle de reservas. A comparação agregada confirmou correspondência dos estados, perfis, IDs de usuários, vínculos de identidade e controles de reservas. Zero estados ou perfis sem titular e seis políticas do app no destino.
+- O proprietário autenticou uma conta restaurada com a senha do aplicativo e o teste retornou que viu somente o próprio estado e perfil. O log do destino confirmou login HTTP 200 e encerramento da sessão HTTP 204. O primeiro teste retornou credenciais inválidas, e a confirmação veio em execução posterior. Nenhuma senha ou e-mail foi registrada neste documento.
+- O ensaio cobre recuperação de registros e login com senha no ambiente separado. A exportação excluiu sessões e tokens transitórios. O QA tinha zero objetos em Storage no inventário consultado. Configurações de plataforma, e-mails e segredos exigem procedimento próprio. Nenhum app foi publicado apontando para o destino restaurado.
+- Produção ficou fora do ensaio. O cadastro externo e o fluxo funcional em homologação passaram depois da recuperação. Ver [resultado da etapa 1](docs/VALIDACAO_ETAPA_1_PILOTO.md).
+
+As seções abaixo são o registro histórico da pré-verificação de 07/11/2026.
 
 Data: 7 de novembro de 2026. Origem de ensaio: apenas QA `qcanceyfwzezvsoimvlc`. Produção não alterada.
 
@@ -27,7 +39,7 @@ O plano Free recomenda exportação manual. Backup automático diário gerenciad
 7. No destino de ensaio, configurar URLs/SMTP de teste. Confirmar contagens e conteúdo, login de conta fictícia restaurada, identidade preservada, isolamento entre contas, reserva pública, revisão de gravação e recuperação de senha. Não enviar notificações automáticas indevidas.
 8. Registrar duração e ponto temporal da exportação. Uma cópia guardada apenas no workspace temporário não constitui backup externo durável. Definir armazenamento externo, retenção, frequência e ensaio periódico.
 
-## Resultado
+## Resultado histórico de 07/11/2026
 
 Pré-verificação concluída. Exportação integral e restauração completas **não executadas e não aprovadas** por falta de conexão segura e destino preparado. O ensaio anterior dos dados de duas contas em PGlite continua válido somente no seu escopo limitado.
 

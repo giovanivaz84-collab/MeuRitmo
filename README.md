@@ -49,3 +49,8 @@ pública em um Supabase vazio. Os resultados e bloqueios desta correção estão
 ## Proteções adicionais
 
 Consulte [VALIDACAO_SEGURANCA.md](VALIDACAO_SEGURANCA.md) para os testes de logo, cabeçalhos, limite de reservas, migração e rollback. O esquema inicial inclui essas proteções; bancos existentes usam a migração específica. A aplicação na produção permanece separada da homologação.
+
+
+## Continuidade entre chats
+
+Leia [COMECE_AQUI.md](COMECE_AQUI.md): histórico consolidado, decisões aprovadas, arquivos, ambientes e próximas ações. Os registros mais recentes estão na branch `docs/treinamento-e-operacao` enquanto o PR #5 permanecer aberto.

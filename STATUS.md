@@ -20,11 +20,14 @@ Piloto existente: https://meuritmo-piloto.vercel.app — Supabase `aecaolbmghqsj
 
 ## Itens restantes para abrir o piloto externo
 
-1. **Backup completo e recuperação:** conexão segura e destino separado ainda não disponíveis. O ensaio integral permanece pendente. Não enviar senhas pelo chat. Ver `RECUPERACAO_COMPLETA.md`.
-2. **Um cadastro externo:** adiado pelo proprietário. Validar confirmação e entrada sem adicionar participante como administrador da organização, depois convidar gradualmente os outros nove.
-3. **Publicação final:** depois de resolver a proteção dos dados, aplicar migração, configurar Auth/SMTP/URLs/templates no ambiente final e publicar o frontend do destino correto. Verificar o plano Vercel permitido para o uso do piloto antes da liberação; Hobby não deve ser presumido adequado ao uso comercial. Não houve upgrade ou compra. Repetir os fluxos principais após publicar.
+O proprietário relatou que participantes externos receberam e-mail, confirmaram e entraram no aplicativo. Esse teste deixou de ser pendência. Relatou também que as mensagens de duas pessoas foram para spam; a entrega permanece pendente.
 
-Esses itens são verificações e operações distintas. Não foram aprovados por inferência. Produção não pode ser considerada atualizada por existir uma versão no GitHub.
+1. **Backup completo e recuperação:** faltam conexão segura e destino separado; ver `RECUPERACAO_COMPLETA.md`.
+2. **Último ajuste de despesas:** PR #4 em rascunho, publicado apenas no QA. Atualização direta de main foi bloqueada anteriormente pela revisão automática por risco de publicação; não contornar por merge indireto.
+3. **Entrega de e-mails:** resolver o spam antes de ampliar convites. Domínio adiado, Gmail usado nos testes; não houve compra ou mudança de plano.
+4. **Publicação final:** migração, frontend e configurações Auth/SMTP/URLs/templates no destino correto, com hospedagem adequada e checagem dos fluxos após publicar. Produção permanece intacta.
+
+Treinamento está organizado em `treinamento/README.md` e `treinamento/ATIVIDADES.md`. Proposta de gestão dos assinantes em `docs/GESTAO_ASSINANTES.md`; controle comercial ainda não implementado.
 
 ## Limites e decisões preservadas
 

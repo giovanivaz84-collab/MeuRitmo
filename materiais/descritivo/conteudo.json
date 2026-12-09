@@ -1,0 +1,190 @@
+[
+  {
+    "title": "Seu tempo, seus clientes e seu dinheiro em um lugar.",
+    "sections": [
+      [
+        "O que é o MeuRitmo",
+        "O MeuRitmo é um aplicativo de organização para profissionais autônomos e microempreendedores que trabalham com serviços e atendimentos. Ele reúne agenda, clientes, serviços, contas e leitura dos resultados do negócio."
+      ],
+      [
+        "Menos trabalho de organização",
+        "Você cadastra seus serviços e suas informações uma vez e aproveita esses dados ao agendar, atender e acompanhar o dinheiro. O objetivo é reduzir consultas a anotações espalhadas, repetição de informações e esquecimentos."
+      ],
+      [
+        "Mais clareza para decidir",
+        "A tela inicial destaca o que precisa de ação. A Agenda organiza o tempo. Dinheiro mostra compromissos a pagar e valores a receber. Resultados ajuda a entender vendas, custos e movimentações sem confundir faturamento com lucro."
+      ],
+      [
+        "Para quem faz sentido",
+        "Para quem atende com hora marcada, precisa acompanhar clientes e quer enxergar melhor o funcionamento financeiro do próprio trabalho. O benefício depende de manter cadastros e registros atualizados."
+      ],
+      [
+        "Sobre este material",
+        "Descritivo funcional para revisão do proprietário • 23/11/2026. Baseado nas funcionalidades implementadas e nos registros de homologação. A liberação de cada recurso na versão entregue ao cliente deve ser conferida antes de distribuir este PDF. Não é um anúncio de lançamento nem uma garantia de resultado financeiro."
+      ]
+    ]
+  },
+  {
+    "title": "01 • Prepare o seu negócio",
+    "sections": [
+      [
+        "Serviços: cadastre uma vez",
+        "<b>O que você faz:</b> cadastra nome, preço, duração, custo de material consumido por atendimento e outros custos diretos. Define disponibilidade, exibição na página pública e confirmação manual ou automática, conforme o serviço. Pode editar e arquivar serviços.<br/><b>Como isso ajuda:</b> a Agenda utiliza as informações cadastradas, reduzindo redigitação e ajudando a reservar o tempo adequado. Os custos alimentam a leitura financeira; cadastrar só o preço limita a qualidade dessa análise."
+      ],
+      [
+        "Meu Negócio: apresente sua atividade",
+        "<b>O que você faz:</b> informa nome do negócio, telefone/WhatsApp e endereço de atendimento, confere o endereço no mapa e inclui, troca ou remove foto ou logo opcional.<br/><b>Como isso ajuda:</b> reúne as informações que o cliente precisa encontrar e dá identidade à sua página de agendamento."
+      ],
+      [
+        "Configure o que afeta a sua rotina",
+        "<b>Aviso de pendências:</b> escolha o horário a partir do qual, ao abrir o aplicativo, a tela inicial lembrará de conferir o que ficou pendente. Não é um alarme enviado em segundo plano.<br/><b>Chave Pix:</b> cadastre para auxiliar na preparação de mensagens de cobrança por WhatsApp. Ela não aparece na página pública e não recebe ou confirma pagamentos automaticamente.<br/><b>Prazo do cartão:</b> informe em quantos dias corridos a operadora repassa o dinheiro. A configuração vale para novas vendas; não reescreve repasses anteriores."
+      ],
+      [
+        "Por onde começar",
+        "Cadastre os serviços → preencha Meu Negócio → configure disponibilidade e recebimentos → confira a página pública → compartilhe o link."
+      ]
+    ]
+  },
+  {
+    "title": "02 • Deixe o cliente escolher o horário",
+    "sections": [
+      [
+        "Sua página pública de agendamento",
+        "<b>O que o cliente pode fazer:</b> acessar o link do seu negócio, consultar os serviços disponíveis e selecionar serviço, dia e horário. O fluxo solicita os dados necessários para o pedido.<br/><b>Como isso ajuda:</b> reduz a troca de mensagens para descobrir quais horários estão livres e permite que o cliente inicie a solicitação sem você precisar responder naquele momento."
+      ],
+      [
+        "Compartilhe onde você já conversa",
+        "Em Meu Negócio, abra a página como o cliente a verá, copie o link ou use o compartilhamento. Você pode colocar esse endereço na apresentação do Instagram ou enviá-lo por WhatsApp. O endereço permanece o mesmo quando o nome ou a imagem do negócio muda."
+      ],
+      [
+        "Você controla a confirmação",
+        "Conforme a configuração do serviço, o pedido pode exigir sua aprovação ou ser confirmado automaticamente quando atender às regras de disponibilidade. O aplicativo trata conflitos de horário; se outra reserva ocupar a vaga antes da conclusão, o cliente é informado."
+      ],
+      [
+        "O que precisa estar pronto",
+        "A divulgação depende dos dados obrigatórios do negócio e de pelo menos um serviço ativo apto a aparecer, com disponibilidade. O link organiza pedidos e horários; ele não é um checkout nem uma confirmação bancária de pagamento."
+      ]
+    ]
+  },
+  {
+    "title": "03 • Organize o tempo e acompanhe o dia",
+    "sections": [
+      [
+        "Agenda: transforme pedidos em atendimento",
+        "<b>O que você faz:</b> consulta o dia, a semana e o mês; cadastra atendimentos diretamente; avalia pedidos; confirma ou recusa; edita horários e cria bloqueios na agenda.<br/><b>Como isso ajuda:</b> centraliza compromissos e ajuda a evitar encaixes incompatíveis com a duração dos serviços e com os períodos bloqueados."
+      ],
+      [
+        "Reagende e conclua com contexto",
+        "O aplicativo oferece propostas de reagendamento e ações para finalizar atendimentos, registrar recebimentos e tratar cancelamentos ou faltas. Enquanto uma proposta aguarda resposta, o novo horário não fica reservado por ela. Situações com adiantamento podem exigir devolução integral ou conversão em crédito do cliente, conforme o fluxo. Estorno parcial não integra o piloto descrito."
+      ],
+      [
+        "Visão: saiba por onde começar",
+        "<b>O que aparece:</b> atendimento do horário atual, próximos compromissos nas duas horas seguintes e grupos de situações que precisam de ação: pedidos, reagendamentos, atendimentos sem conclusão, recebimentos, contas e adiantamentos a resolver.<br/><b>Como isso ajuda:</b> você encontra as próximas tarefas sem percorrer todas as abas para descobrir o que está pendente."
+      ],
+      [
+        "Pendências e oportunidades",
+        "O fim do horário de um atendimento sem desfecho gera pendência, sem marcar falta automaticamente. Após o horário configurado, o aviso ajuda a revisar o dia. Quando há uma oportunidade compatível com os serviços e a disponibilidade, você pode preparar a divulgação do horário livre. O app não promete preencher essa vaga nem envia a divulgação sozinho."
+      ]
+    ]
+  },
+  {
+    "title": "04 • Conheça o histórico de cada cliente",
+    "sections": [
+      [
+        "Clientes: encontre a pessoa e o contexto",
+        "<b>O que você faz:</b> cadastra e edita clientes, busca por nome ou telefone, abre o histórico e cria um agendamento a partir do cadastro. Também pode abrir uma conversa no WhatsApp quando houver telefone informado.<br/><b>Como isso ajuda:</b> reduz a procura por mensagens antigas para lembrar quem é a pessoa, quais serviços fez e o que ficou combinado."
+      ],
+      [
+        "Acompanhe atendimentos e valores",
+        "O cadastro reúne atendimentos realizados, faturamento acumulado e ocorrências passadas. Nos detalhes, você consulta situação do atendimento, valores recebidos, saldo pendente, vencimento e repasse de cartão quando aplicável."
+      ],
+      [
+        "Cobrança com informação organizada",
+        "O app destaca valores em atraso e permite preparar uma cobrança pelo WhatsApp. A mensagem usa os registros do cliente e pode aproveitar a chave Pix cadastrada. Você revisa e envia a mensagem; não há disparo automático de cobrança nem comprovação de pagamento pelo banco."
+      ],
+      [
+        "Crédito do cliente não é dinheiro novo",
+        "Quando um adiantamento é convertido em crédito, esse saldo acompanha o cadastro do cliente e pode ser usado em outro atendimento conforme o fluxo. Usar o crédito não deve ser confundido com um novo recebimento."
+      ],
+      [
+        "Benefício na prática",
+        "Antes de cobrar ou remarcar, você consulta a mesma base de informações usada na agenda e no financeiro, em vez de reconstruir o histórico de memória."
+      ]
+    ]
+  },
+  {
+    "title": "05 • Dinheiro: contas a pagar e a receber",
+    "sections": [
+      [
+        "Veja o que exige atenção",
+        "<b>O que você faz:</b> acompanha contas a pagar e valores a receber, com filtros Todas, Vencidas, Hoje e Próximas. Consulta o histórico de pagamentos e recebimentos.<br/><b>Como isso ajuda:</b> torna mais fácil identificar o que vence agora, o que está atrasado e quais entradas ainda são esperadas."
+      ],
+      [
+        "Registre despesas com clareza",
+        "Cadastre descrição, valor, vencimento, mês de referência e situação. Classifique gastos fixos, compras de materiais e retiradas pessoais. Quando fizer sentido, configure contas recorrentes e acompanhe o pagamento.<br/><b>Como isso ajuda:</b> evita misturar gasto do negócio, material comprado e dinheiro retirado para uso pessoal. Vencimento, mês do custo e data do pagamento têm funções diferentes."
+      ],
+      [
+        "Controle recebimentos e saldos",
+        "Registre pagamentos totais ou parciais e acompanhe o que ainda falta receber. O aplicativo oferece meios como Pix, dinheiro, débito e crédito, além de ajustes de datas e registros conforme as ações disponíveis. Também permite registrar vendas avulsas, sem depender de um atendimento agendado."
+      ],
+      [
+        "Entenda o cartão e a reposição",
+        "O prazo da operadora gera uma previsão de entrada no caixa; essa previsão não é uma dívida do cliente. A data prevista não comprova o depósito real. A estimativa de reposição de matéria-prima usa serviços realizados e custos cadastrados; não significa dinheiro já reservado nem uma nova despesa."
+      ],
+      [
+        "Você continua no controle",
+        "O MeuRitmo organiza os registros. Ele não acessa sua conta bancária, movimenta dinheiro, emite cartão ou processa Pix automaticamente."
+      ]
+    ]
+  },
+  {
+    "title": "06 • Resultados: leia o seu negócio",
+    "sections": [
+      [
+        "Uma leitura do dia e do mês",
+        "<b>O que você consulta:</b> vendas, custos diretos e resultado direto do dia; no mês, vendas realizadas, custos do período e resultado estimado, com detalhamento de vendas e recebimentos, custos, resultado, entradas e saídas, comparação de meses e contribuição dos serviços.<br/><b>Como isso ajuda:</b> dá contexto para avaliar preços, despesas, recebimentos e uso do tempo, em vez de olhar apenas o dinheiro que entrou."
+      ],
+      [
+        "Venda, recebimento e resultado são diferentes",
+        "<b>Vendeu:</b> o serviço ou a venda foi registrado como realizado.<br/><b>Recebeu:</b> o dinheiro entrou conforme os pagamentos registrados e as regras de previsão do cartão.<br/><b>Resultado estimado:</b> relaciona vendas e custos do período. O valor que entrou menos o que saiu não é, por si só, lucro ou saldo bancário."
+      ],
+      [
+        "Material comprado não é material consumido",
+        "Uma compra pode abastecer vários atendimentos. O custo de material informado em cada serviço representa o consumo estimado daquele atendimento. Separar as duas coisas ajuda a não interpretar toda compra de material como consumo imediato do mês."
+      ],
+      [
+        "Descubra o que mais contribui",
+        "O aplicativo compara contribuição por hora cadastrada e contribuição observada nos serviços realizados. Isso ajuda a refletir sobre preço, custo e duração. Maior contribuição não garante procura, agenda cheia ou lucro líquido."
+      ],
+      [
+        "Um exemplo simples",
+        "Serviço de R$ 100 com R$ 20 de material: restam R$ 80 antes de outros custos diretos e das despesas do negócio. Se não houver outros custos diretos, essa é a contribuição para cobrir as despesas e formar resultado — ainda não é lucro líquido. Registros incompletos podem deixar indicadores em apuração; comparação entre meses exige dados consistentes."
+      ]
+    ]
+  },
+  {
+    "title": "07 • Apoio para usar e decidir melhor",
+    "sections": [
+      [
+        "Consultorias com especialista MeuRitmo",
+        "<b>Quanto custa realizar meu serviço?</b> Apoio para levantar materiais consumidos, rendimento, perdas e demais gastos do atendimento.<br/><b>Quanto devo cobrar pelo meu serviço?</b> Avaliação de custos, duração, taxas e descontos para discutir um preço de referência.<br/><b>Entenda os números do seu negócio.</b> Leitura orientada de um período, incluindo margem de contribuição, material comprado e consumido, resultado e ponto de equilíbrio."
+      ],
+      [
+        "Solicite uma conversa",
+        "A solicitação abre uma mensagem no WhatsApp com a consultoria escolhida e, quando cadastrados, seu nome pessoal e o nome do negócio. Horário, condições e contratação são combinados com o especialista. Não existe reserva automática ou checkout nessa página. São atendimentos personalizados, separados do uso cotidiano do aplicativo."
+      ],
+      [
+        "Ajuda e suporte",
+        "A página de ajuda oferece acesso ao contato de suporte pelo WhatsApp. Também é possível usar a recuperação de senha por e-mail para retomar o acesso à conta. O recebimento das mensagens depende do provedor e pode exigir verificar a pasta de spam."
+      ],
+      [
+        "Uma rotina simples de uso",
+        "<b>Começo do dia:</b> consulte Visão e Agenda.<br/><b>Durante o dia:</b> confirme pedidos, conclua atendimentos e registre pagamentos e despesas.<br/><b>Ao encerrar:</b> resolva pendências.<br/><b>No fim do mês:</b> confira os registros e leia Resultados para planejar o próximo período."
+      ],
+      [
+        "Por que pode valer a pena",
+        "A proposta é concentrar tarefas administrativas que normalmente ficam divididas entre caderno, planilhas e conversas. Isso pode reduzir retrabalho e esquecimentos e dar mais clareza para decidir. Não há promessa de horas economizadas ou retorno garantido: o ganho depende da rotina e da qualidade dos registros. O app não substitui orientação contábil e não inclui emissão de nota fiscal, cálculo de DAS ou integração bancária neste descritivo."
+      ]
+    ]
+  }
+]
