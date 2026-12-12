@@ -7,7 +7,7 @@ let api=null,catalog=null,service=null,selectedDay='',selectedTime='',slots=[],b
 const status=m=>{$('status').textContent=m;};const show=(id,on=true)=>$(id).classList.toggle('hidden',!on);
 const addressText=a=>{if(!a)return '';const parts=[[a.street,a.number].filter(Boolean).join(', '),a.extra,a.district,[a.city,a.state].filter(Boolean).join(' - '),a.cep?'CEP '+a.cep:''].filter(Boolean);return parts.join(' · ');};
 const palettes={green:['#216746','#e7f2e9'],pink:['#a34672','#f9e9f0'],purple:['#7855a6','#f0eaf8'],blue:['#32699f','#e8f0fa'],black:['#252525','#eeeeee'],terracotta:['#a65f46','#f7eae3'],beige:['#846747','#f5efe6'],wine:['#80334c','#f7e7ec']};
-const priority={high:0,normal:1,low:2};
+const priority={high:0,normal:1};
 const publicPrice=s=>(s.priceFrom===true?'A partir de ':'')+money(s.price);
 const duration=s=>'Aprox. '+Number(s.dur)+' min';
 function imageHTML(src,alt,cls){const valid=window.MR_SECURITY.rasterDataURL(src);return valid?'<img class="'+cls+'" src="'+escape(valid)+'" alt="'+escape(alt)+'" loading="lazy" decoding="async">':'';}
@@ -33,7 +33,7 @@ function renderServices(){
  const existing=[...$('services').querySelectorAll('details[open]')].map(d=>d.dataset.category);
  if(openedCategories!==null)openedCategories=new Set(existing);
  const groups=groupServices();
- if(openedCategories===null)openedCategories=new Set(groups.length?[groups[0][0]]:[]);
+ if(openedCategories===null)openedCategories=new Set(groups.map(([cat])=>cat));
  $('services').innerHTML=groups.map(([cat,items])=>'<details class="category" data-category="'+escape(cat)+'" '+(openedCategories.has(cat)?'open':'')+'><summary>'+escape(cat)+'<small>'+items.length+' '+(items.length===1?'serviço':'serviços')+'</small></summary><div class="category-list">'+items.map(s=>'<button type="button" class="svc '+(service&&service.id===s.id?'on':'')+'" data-service="'+Number(s.id)+'" aria-pressed="'+Boolean(service&&service.id===s.id)+'">'+(imageHTML(s.photo,'Foto de '+s.name,'svc-photo')||'<span class="svc-fallback" aria-hidden="true">✦</span>')+'<span class="svc-info"><b>'+escape(s.name)+'</b><small>'+escape(duration(s))+'</small><span class="price">'+escape(publicPrice(s))+'</span></span><span class="svc-arrow" aria-hidden="true">›</span></button>').join('')+'</div></details>').join('');
 }
 function openDetail(s){
