@@ -399,6 +399,13 @@
 .consult-card .little,.consult-footer{font-size:11px;line-height:1.6;color:var(--muted,#718176)}
 .consult-card .buttons{margin-top:14px}.consult-card .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 
+/* Treinamentos: navegação com áreas de toque largas, sem player embutido. */
+.mr-training .sub{font-size:.93rem;max-width:44rem}
+.mr-training-all{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:10px;background:#23694a;color:#fff;font-weight:750;text-decoration:none}
+.mr-lessons{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px}
+.mr-lessons a{min-height:52px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;border:1px solid #d4e3d9;color:var(--ink,#193b2b);background:#f6f9f5;font-size:.95rem;font-weight:650;text-decoration:none}
+.mr-lessons a:hover{border-color:#23694a}.mr-training a:focus-visible{outline:2px solid #23694a;outline-offset:3px}
+.mr-lesson-num,.mr-lesson-play{color:#245f45}.mr-lesson-num{font-variant-numeric:tabular-nums}
 /* A11Y-01..04: closed navigation, keyboard visibility and readable result text. */
 .sidebar:not(.open){visibility:hidden;pointer-events:none}
 .sidebar.open{visibility:visible}
