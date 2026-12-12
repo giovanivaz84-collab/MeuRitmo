@@ -413,7 +413,7 @@ function openNameDialog(firstTime=false){
 }
 document.getElementById('mrGreetingEdit').addEventListener('click',()=>openNameDialog(false));
 
-const persistUI=()=>{try{localStorage.setItem(UI_STORAGE,JSON.stringify({tab,selectedDate,agendaMode,agendaMonth,finPeriod,finAnchor,finHistory,resPeriod,resAnchor,resCompareA,resCompareB,resCompareDone}))}catch(_){}};
+const persistUI=()=>{try{localStorage.setItem(UI_STORAGE,JSON.stringify({tab,agendaMode,finPeriod,finHistory,resPeriod,resCompareA,resCompareB,resCompareDone}))}catch(_){}};
 
 // Camada única de recebimentos: legados pagos inteiramente continuam válidos.
 const validReceiptDue=value=>{
@@ -918,7 +918,7 @@ function servicos(){const actives=activeServices(),archived=db.services.filter(s
 }
 /* MeuRitmo v0.8 — Financeiro: extensão isolada da v0.7 */
 let finDueFilter='todas';
-let finEditPaymentIdx=null;let finRecurringOpen=false;let finOverdueOpen=false;let finPeriod=uiState.finPeriod||'mes',finAnchor=uiState.finAnchor||day(),finCategory='pagar',finDetailRef=null,finDetailOrigin='',finDetailRowIndex=null,finDetailPlaced=false,finForm='',finSaleKind='rapida',finSaleCost=false,finNotice='',finHistory=!!uiState.finHistory,finHistoryType='recebido',finHistoryLimit=12;
+let finEditPaymentIdx=null;let finRecurringOpen=false;let finOverdueOpen=false;let finPeriod=uiState.finPeriod||'mes',finAnchor=day(),finCategory='pagar',finDetailRef=null,finDetailOrigin='',finDetailRowIndex=null,finDetailPlaced=false,finForm='',finSaleKind='rapida',finSaleCost=false,finNotice='',finHistory=!!uiState.finHistory,finHistoryType='recebido',finHistoryLimit=12;
 const finMethods=[['pix','Pix'],['dinheiro','Dinheiro'],['debito','Débito'],['credito','Crédito'],['outro','Outro']];
 const finClean=(x)=>String(x??'').trim();
 const finRound=n=>Math.round(Number(n||0)*100)/100;
@@ -1960,7 +1960,15 @@ function finRevealSelection(act){
  el.scrollIntoView({block:'start',behavior:'instant'});
  if(el.matches('.fin-detail,.fin-form,.fin-old'))try{el.focus({preventScroll:true})}catch(_){}
 }
-function go(t){if(t==='fechamento')t='visao';if(t==='agenda'&&tab!=='agenda'){selectedDate=day();agendaMonth=selectedDate.slice(0,7);}closeModal();tab=t;form='';editing=null;warning='';menu=false;moneyFocusId=null;render();if((t==='agenda'||t==='visao')&&window.MR_REFRESH_PUBLIC_BOOKINGS)window.MR_REFRESH_PUBLIC_BOOKINGS();try{window.scrollTo({top:0,behavior:'instant'})}catch(_){}}
+// Reabrir uma tela recalcula a data de consulta, sem alterar os lançamentos.
+function anchorScreenToToday(t){
+ if(!['agenda','dinheiro','resultados'].includes(t))return;
+ const current=day();
+ if(t==='agenda'){selectedDate=current;agendaMonth=current.slice(0,7);}
+ if(t==='dinheiro')finAnchor=current;
+ if(t==='resultados')resAnchor=current;
+}
+function go(t){if(t==='fechamento')t='visao';anchorScreenToToday(t);closeModal();tab=t;form='';editing=null;warning='';menu=false;moneyFocusId=null;render();if((t==='agenda'||t==='visao')&&window.MR_REFRESH_PUBLIC_BOOKINGS)window.MR_REFRESH_PUBLIC_BOOKINGS();try{window.scrollTo({top:0,behavior:'instant'})}catch(_){}}
 const ensureClient=(name,phone='')=>ensureClientRef(name,phone);
 root.addEventListener('click',e=>{if(e.target.closest('.hamb')){menu=!menu;render();return}if(e.target.closest('.shade')||e.target.closest('.close-menu')){menu=false;render();return}const nav=e.target.closest('[data-tab]');if(nav){go(nav.dataset.tab);return}const target=e.target.closest('[data-act]');if(!target)return;const raw=target.dataset.act,sep=raw.indexOf(':'),act=sep<0?raw:raw.slice(0,sep),arg=sep<0?'':raw.slice(sep+1);const a=db.appts.find(z=>z.id===Number(arg));warning='';
  if(['openPublicLink','copyPublicLink','sharePublicLink'].includes(act)){
@@ -2517,10 +2525,27 @@ root.addEventListener('submit',e=>{
   closeModal();persist();render();return;
  }
 });
-// Atualizar a Visão de minuto em minuto e ao reabrir/retomar o aplicativo.
-setInterval(()=>{if(tab==='visao'&&!modal&&!menu)render()},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='visao'&&!modal&&!menu)render()});
-window.addEventListener('focus',()=>{if(tab==='visao'&&!modal&&!menu)render()});
+// Preserve a edição ativa; as consultas normais voltam ao relógio do aparelho.
+function resumeDateScreen(){
+ if(!['visao','agenda','dinheiro','resultados'].includes(tab))return;
+ if(modal||menu||form||(tab==='dinheiro'&&finForm)||document.getElementById('mrNameBackdrop')||screen.querySelector('input:focus,textarea:focus,select:focus'))return;
+ anchorScreenToToday(tab);
+ render();
+}
+let dateScreenSuspended=document.hidden;
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){dateScreenSuspended=true;return;}
+ if(dateScreenSuspended){dateScreenSuspended=false;resumeDateScreen();}
+});
+window.addEventListener('blur',()=>{dateScreenSuspended=true;});
+window.addEventListener('focus',()=>{
+ if(!document.hidden&&dateScreenSuspended){dateScreenSuspended=false;resumeDateScreen();}
+});
+window.addEventListener('pageshow',event=>{
+ if(event.persisted&&!document.hidden){dateScreenSuspended=false;resumeDateScreen();}
+});
+// A Visão continua acompanhando a hora sem exigir nenhum toque.
+setInterval(()=>{if(!document.hidden&&tab==='visao'&&!modal&&!menu&&!document.getElementById('mrNameBackdrop'))render()},60000);
 
 render();
 if(db.settings.preferredNameAsked!==true)openNameDialog(true);
