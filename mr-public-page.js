@@ -89,5 +89,18 @@ $('days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if
 $('times').addEventListener('click',e=>{const b=e.target.closest('[data-time]');if(b)pickTime(b.dataset.time);});
 }catch(_){invalid();}}
 function invalid(txt='Esta página de agendamento ainda não está disponível. Confira o link com o profissional.'){$('business').innerHTML=`<h1 style="font-size:17px">Agendamento indisponível</h1><p class="small">${escape(txt)}</p>`;}
+function renderPreviewBack(){
+ const from=new URLSearchParams(location.search).get('mr_preview');
+ if(!['negocio','info'].includes(from))return;
+ const back=document.createElement('a');
+ back.href='/?mr_return='+from;
+ back.className='out';
+ back.id='mrPreviewBack';
+ back.textContent='← Voltar';
+ back.setAttribute('aria-label',from==='info'?'Voltar para compartilhar agenda':'Voltar para Meu Negócio');
+ back.style.cssText='display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;margin:0 0 10px;background:white;border:1px solid #dce7df;border-radius:12px;font-size:14px;color:var(--accent);font-weight:750;';
+ $('business').before(back);
+}
+renderPreviewBack();
 init();
 })();

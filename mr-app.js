@@ -344,7 +344,11 @@ let uiState={};try{uiState=JSON.parse(localStorage.getItem(UI_STORAGE)||localSto
 // Abertura nova = Visão; atualização (recarregar) = tela e período em uso.
 const isPageReload=(()=>{try{const entries=performance.getEntriesByType('navigation');if(entries.length)return entries[0].type==='reload';return performance.navigation?.type===1}catch(_){return false}})();
 let selectedClientId=null, clientDraft={name:'',phone:'',allowShared:false}, publicDraft={name:'',phone:''}, publicMismatch=false, moneyFocusId=null, appointmentClientId=null, bookingIdentityMismatch=false;
-let tab='visao',form='',editing=null,warning='',selectedDate=day(),closeDate=day(),publicDate=day(1),publicService=1,publicTime='',publicDone=false,menu=false,clientSearch='',entryDate=day(),modal=null,expandedGroup='',payMode='',payMethod='',payMethod2='',splitPayment=false,notice='',dialogError='',draft={},agendaMode=uiState.agendaMode||'dia',agendaMonth=day().slice(0,7),newApptTime='',newApptClient='',newApptPhone='',newApptService='',newApptException=false,blockKind='other',shareSlot=null,lastPublic=null;
+const returnParams=new URLSearchParams(location.search);
+const requestedReturn=returnParams.get('mr_return');
+const returnTab=['negocio','info'].includes(requestedReturn)?requestedReturn:'visao';
+if(requestedReturn!==null){const clean=new URL(location.href);clean.searchParams.delete('mr_return');history.replaceState(history.state,'',clean.pathname+clean.search+clean.hash);}
+let tab=returnTab,form='',editing=null,warning='',selectedDate=day(),closeDate=day(),publicDate=day(1),publicService=1,publicTime='',publicDone=false,menu=false,clientSearch='',entryDate=day(),modal=null,expandedGroup='',payMode='',payMethod='',payMethod2='',splitPayment=false,notice='',dialogError='',draft={},agendaMode=uiState.agendaMode||'dia',agendaMonth=day().slice(0,7),newApptTime='',newApptClient='',newApptPhone='',newApptService='',newApptException=false,blockKind='other',shareSlot=null,lastPublic=null;
 let serviceDetailId=null, servicesArchiveOpen=false, servicesNotice='', serviceDraft=null;
 window.MR_CAN_INSTALL_REMOTE=()=>['visao','agenda','resultados'].includes(tab)&&!form&&!modal&&!document.querySelector('input:focus,textarea:focus');
 window.MR_INSTALL_REMOTE=(fresh)=>{if(!fresh||!Array.isArray(fresh.appts)||!Array.isArray(fresh.services))return;db=fresh;render();updateGreeting();};
@@ -1962,7 +1966,7 @@ root.addEventListener('click',e=>{if(e.target.closest('.hamb')){menu=!menu;rende
  if(['openPublicLink','copyPublicLink','sharePublicLink'].includes(act)){
    if(!bizComplete()){alert('Preencha nome, telefone e endereço em Meu Negócio para publicar sua página.');return;}
    const url=location.origin+'/agenda/'+encodeURIComponent(db.settings.publicPageId);
-   if(act==='openPublicLink')window.open(url,'_blank','noopener,noreferrer');
+   if(act==='openPublicLink'){const from=tab==='info'?'info':'negocio';location.assign(url+'?mr_preview='+from);}
    else if(act==='copyPublicLink'){navigator.clipboard?.writeText(url).then(()=>alert('Link copiado!')).catch(()=>prompt('Copie o link:',url));}
    else if(navigator.share){navigator.share({title:db.settings.business||'Agendamento MeuRitmo',url}).catch(()=>{});}
    else{navigator.clipboard?.writeText(url).then(()=>alert('Link copiado!')).catch(()=>prompt('Copie o link:',url));}
