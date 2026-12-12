@@ -1,0 +1,84 @@
+(()=>{'use strict';
+const { supabaseUrl: SUPABASE_URL, supabasePublishableKey: KEY } = window.MEURITMO_CONFIG ?? {};
+const $=id=>document.getElementById(id);const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const slug=decodeURIComponent(location.pathname.split('/').filter(Boolean).pop()||'');
+let api=null,catalog=null,service=null,selectedDay='',selectedTime='',slots=[],busy=false;
+const status=m=>{$('status').textContent=m;};const show=(id,on=true)=>$(id).classList.toggle('hidden',!on);
+const addressText=a=>{if(!a)return '';const parts=[[a.street,a.number].filter(Boolean).join(', '),a.extra,a.district,[a.city,a.state].filter(Boolean).join(' - '),a.cep?'CEP '+a.cep:''].filter(Boolean);return parts.join(' · ');};
+const palettes={green:['#216746','#e7f2e9'],pink:['#a34672','#f9e9f0'],purple:['#7855a6','#f0eaf8'],blue:['#32699f','#e8f0fa'],black:['#252525','#eeeeee'],terracotta:['#a65f46','#f7eae3'],beige:['#846747','#f5efe6'],wine:['#80334c','#f7e7ec']};
+const priority={high:0,normal:1,low:2};
+const publicPrice=s=>(s.priceFrom===true?'A partir de ':'')+money(s.price);
+const duration=s=>'Aprox. '+Number(s.dur)+' min';
+function imageHTML(src,alt,cls){const valid=window.MR_SECURITY.rasterDataURL(src);return valid?'<img class="'+cls+'" src="'+escape(valid)+'" alt="'+escape(alt)+'" loading="lazy" decoding="async">':'';}
+function renderBiz(){
+ const c=catalog,a=c.address||{},theme=Object.prototype.hasOwnProperty.call(palettes,c.palette)?palettes[c.palette]:palettes.green;
+ document.documentElement.style.setProperty('--accent',theme[0]);document.documentElement.style.setProperty('--tint',theme[1]);
+ document.querySelector('meta[name=theme-color]')?.setAttribute('content',theme[0]);
+ const cover=imageHTML(c.cover,'Foto de capa do negócio','profile-cover')||'<div class="profile-fallback"></div>';
+ const logo=imageHTML(c.logo,'Foto ou logo do negócio','')||escape(String(c.business||'M').trim().slice(0,1).toUpperCase());
+ const target=[a.street,a.number,a.district,a.city,a.state,a.cep,'Brasil'].filter(Boolean).join(', ');
+ const map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(target);
+ const phone=String(c.phone||'').replace(/\D/g,'');
+ $('business').innerHTML='<div>'+cover+'<div class="profile-body"><div class="profile-avatar">'+logo+'</div><div class="small">Agendamento online</div><h1>'+escape(c.business)+'</h1>'+(c.description?'<p class="profile-desc">'+escape(c.description)+'</p>':'')+'<div class="profile-address">'+escape(addressText(a))+'</div><div class="profile-actions">'+([10,11].includes(phone.length)?'<a target="_blank" rel="noopener noreferrer" href="https://wa.me/55'+phone+'">Fale pelo WhatsApp</a>':'')+(a.city?'<a target="_blank" rel="noopener noreferrer" href="'+escape(map)+'">Como chegar</a>':'')+'</div></div></div>';
+}
+let openedCategories=null,detailService=null;
+function groupServices(){
+ const groups=new Map(),order=Array.isArray(catalog.categories)?catalog.categories:[];
+ catalog.services.forEach(s=>{const cat=String(s.category||'').trim()||'Outros serviços';if(!groups.has(cat))groups.set(cat,[]);groups.get(cat).push(s);});
+ const rank=c=>{const n=order.indexOf(c);return n<0?Number.MAX_SAFE_INTEGER:n;};
+ return [...groups.entries()].sort((a,b)=>rank(a[0])-rank(b[0])||(a[0]==='Outros serviços'?1:b[0]==='Outros serviços'?-1:a[0].localeCompare(b[0],'pt-BR'))).map(([cat,items])=>[cat,items.sort((a,b)=>(Object.prototype.hasOwnProperty.call(priority,a.priority)?priority[a.priority]:1)-(Object.prototype.hasOwnProperty.call(priority,b.priority)?priority[b.priority]:1)||a.name.localeCompare(b.name,'pt-BR'))]);
+}
+function renderServices(){
+ const existing=[...$('services').querySelectorAll('details[open]')].map(d=>d.dataset.category);
+ if(openedCategories!==null)openedCategories=new Set(existing);
+ const groups=groupServices();
+ if(openedCategories===null)openedCategories=new Set(groups.length?[groups[0][0]]:[]);
+ $('services').innerHTML=groups.map(([cat,items])=>'<details class="category" data-category="'+escape(cat)+'" '+(openedCategories.has(cat)?'open':'')+'><summary>'+escape(cat)+'<small>'+items.length+' '+(items.length===1?'serviço':'serviços')+'</small></summary><div class="category-list">'+items.map(s=>'<button type="button" class="svc '+(service&&service.id===s.id?'on':'')+'" data-service="'+Number(s.id)+'" aria-pressed="'+Boolean(service&&service.id===s.id)+'">'+(imageHTML(s.photo,'Foto de '+s.name,'svc-photo')||'<span class="svc-fallback" aria-hidden="true">✦</span>')+'<span class="svc-info"><b>'+escape(s.name)+'</b><small>'+escape(duration(s))+'</small><span class="price">'+escape(publicPrice(s))+'</span></span><span class="svc-arrow" aria-hidden="true">›</span></button>').join('')+'</div></details>').join('');
+}
+function openDetail(s){
+ if(busy)return;detailService=s;
+ $('serviceDetail').innerHTML=imageHTML(s.photo,'Foto de '+s.name,'detail-photo')+'<h3 class="detail-title">'+escape(s.name)+'</h3><div class="small">'+escape(duration(s))+'</div><div class="detail-price">'+escape(publicPrice(s))+'</div>'+(s.description?'<p class="detail-desc">'+escape(s.description)+'</p>':'')+'<button class="primary" type="button" id="chooseDetail">Agendar este serviço</button><button type="button" class="out" id="backDetail" style="background:none;border:0">Voltar para os serviços</button>';
+ show('services',false);show('serviceDetail');show('daySection',false);show('timeSection',false);show('personalSection',false);status('');
+ $('chooseDetail').onclick=()=>pickService(s);
+ $('backDetail').onclick=()=>{show('serviceDetail',false);show('services');detailService=null;service=null;};
+ $('serviceDetail').scrollIntoView({block:'start',behavior:'smooth'});
+}
+function pickService(s){
+ service=s;selectedDay='';selectedTime='';slots=[];
+ show('serviceDetail',false);show('services',false);
+ $('serviceDetail').innerHTML='<div class="svc-info"><b>'+escape(s.name)+'</b><small>'+escape(duration(s))+' · '+escape(publicPrice(s))+'</small><button class="out" type="button" id="changeService" style="background:none;border:0">Alterar serviço</button></div>';
+ show('serviceDetail');$('changeService').onclick=()=>{if(busy)return;service=null;selectedDay='';selectedTime='';slots=[];show('daySection',false);show('timeSection',false);show('personalSection',false);show('serviceDetail',false);show('services');renderServices();status('');};
+ renderDays();show('daySection');show('timeSection',false);show('personalSection',false);status('');
+ $('daySection').scrollIntoView({block:'start',behavior:'smooth'});
+}
+const dateISO=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),n=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+n;};
+const dateHuman=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).replace(/\.$/,'');
+function renderDays(){const today=new Date();today.setHours(12,0,0,0);$('days').innerHTML=Array.from({length:14},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()+i);const iso=dateISO(d);return `<button type="button" class="day ${iso===selectedDay?'on':''}" data-day="${iso}">${escape(dateHuman(iso))}</button>`;}).join('');}
+async function loadSlots(date,preserveStatus=false){selectedDay=date;selectedTime='';show('timeSection',true);show('personalSection',false);renderDays();$('times').innerHTML='<p class="small">Consultando horários...</p>';if(!preserveStatus)status('');
+ const serviceId=service.id;
+ try {const {data,error}=await api.rpc('meu_ritmo_public_slots',{p_public_id:slug,p_service_id:serviceId,p_day:date});if(error)throw error;if(selectedDay!==date||!service||service.id!==serviceId)return;
+ slots=Array.isArray(data)?data:[];$('times').innerHTML=slots.length?slots.map(t=>`<button type="button" class="slot" data-time="${escape(t)}">${escape(t)}</button>`).join(''):'<div class="empty" style="grid-column:1/-1">Sem horários livres neste dia. Escolha outra data.</div>';
+ }catch(_){$('times').innerHTML='<div class="notice" style="grid-column:1/-1">Não foi possível consultar os horários. Escolha o dia novamente.</div>';}}
+function pickTime(t){if(!slots.includes(t))return;selectedTime=t;document.querySelectorAll('[data-time]').forEach(b=>b.classList.toggle('on',b.dataset.time===t));show('personalSection',true);
+ $('summary').textContent=`${service.name} · ${dateHuman(selectedDay)} às ${t} · ${publicPrice(service)}`;status('');}
+async function submit(e){e.preventDefault();if(busy||!service||!selectedDay||!selectedTime)return;const name=$('name').value.trim(),phone=$('phone').value.replace(/\D/g,'');
+ if(name.length<2||name.length>60||![10,11].includes(phone.length)){status('Confira seu nome e o WhatsApp com DDD.');return;}
+ busy=true;$('submit').disabled=true;status('Enviando sua solicitação...');
+ try{const {data,error}=await api.rpc('meu_ritmo_public_book',{p_public_id:slug,p_service_id:service.id,p_day:selectedDay,p_time:selectedTime,p_name:name,p_phone:phone});if(error)throw error;
+ show('scheduler',false);show('thanks',true);$('thanks').innerHTML=`<div class="success"><h2>${data?.confirmed?'Agendamento confirmado!':'Solicitação enviada!'}</h2><p>${data?.confirmed?'Seu horário está confirmado.':'O profissional irá confirmar ou recusar seu pedido.'}</p><p><b>${escape(service.name)}</b> · ${escape(dateHuman(selectedDay))} às ${escape(selectedTime)}</p><p>${escape(addressText(catalog.address||{}))}</p></div><button type="button" class="primary" id="newBooking">Solicitar outro horário</button>`;
+ $('newBooking').onclick=()=>location.reload();
+ }catch(err){status(err?.message?.includes('horário')?'Este horário já não está disponível. Consulte outro horário.':'Não foi possível concluir: '+String(err?.message||'tente novamente'));await loadSlots(selectedDay,true);}
+ finally{busy=false;$('submit').disabled=false;}}
+async function init(){if(!/^agenda-[a-f0-9]{16}$/.test(slug)){invalid();return;}if(!SUPABASE_URL || !KEY){invalid('Configuração do Supabase ausente.');return;}if(!window.supabase?.createClient){invalid('Não foi possível carregar o agendamento. Verifique sua conexão.');return;}
+api=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+try{const {data,error}=await api.rpc('meu_ritmo_public_catalog',{p_public_id:slug});if(error||!data)throw error||Error('indisponível');catalog=data;renderBiz();
+if(!catalog.services?.length){$('business').insertAdjacentHTML('afterend','<section class="card"><p class="empty">Este profissional ainda não disponibilizou serviços para agendamento. Tente novamente mais tarde.</p></section>');return;}
+show('scheduler',true);renderServices();$('booking').addEventListener('submit',submit);
+$('services').addEventListener('click',e=>{const b=e.target.closest('[data-service]');if(b){const s=catalog.services.find(v=>v.id===Number(b.dataset.service));if(s)openDetail(s);}});
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b)loadSlots(b.dataset.day);});
+$('times').addEventListener('click',e=>{const b=e.target.closest('[data-time]');if(b)pickTime(b.dataset.time);});
+}catch(_){invalid();}}
+function invalid(txt='Esta página de agendamento ainda não está disponível. Confira o link com o profissional.'){$('business').innerHTML=`<h1 style="font-size:17px">Agendamento indisponível</h1><p class="small">${escape(txt)}</p>`;}
+init();
+})();
