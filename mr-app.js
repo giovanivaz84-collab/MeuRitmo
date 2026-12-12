@@ -344,7 +344,7 @@ let uiState={};try{uiState=JSON.parse(localStorage.getItem(UI_STORAGE)||localSto
 // Abertura nova = Visão; atualização (recarregar) = tela e período em uso.
 const isPageReload=(()=>{try{const entries=performance.getEntriesByType('navigation');if(entries.length)return entries[0].type==='reload';return performance.navigation?.type===1}catch(_){return false}})();
 let selectedClientId=null, clientDraft={name:'',phone:'',allowShared:false}, publicDraft={name:'',phone:''}, publicMismatch=false, moneyFocusId=null, appointmentClientId=null, bookingIdentityMismatch=false;
-let tab='visao',form='',editing=null,warning='',selectedDate=uiState.selectedDate||day(),closeDate=day(),publicDate=day(1),publicService=1,publicTime='',publicDone=false,menu=false,clientSearch='',entryDate=day(),modal=null,expandedGroup='',payMode='',payMethod='',payMethod2='',splitPayment=false,notice='',dialogError='',draft={},agendaMode=uiState.agendaMode||'dia',agendaMonth=uiState.agendaMonth||day().slice(0,7),newApptTime='',newApptClient='',newApptPhone='',newApptService='',newApptException=false,blockKind='other',shareSlot=null,lastPublic=null;
+let tab='visao',form='',editing=null,warning='',selectedDate=day(),closeDate=day(),publicDate=day(1),publicService=1,publicTime='',publicDone=false,menu=false,clientSearch='',entryDate=day(),modal=null,expandedGroup='',payMode='',payMethod='',payMethod2='',splitPayment=false,notice='',dialogError='',draft={},agendaMode=uiState.agendaMode||'dia',agendaMonth=day().slice(0,7),newApptTime='',newApptClient='',newApptPhone='',newApptService='',newApptException=false,blockKind='other',shareSlot=null,lastPublic=null;
 let serviceDetailId=null, servicesArchiveOpen=false, servicesNotice='', serviceDraft=null;
 window.MR_CAN_INSTALL_REMOTE=()=>['visao','agenda','resultados'].includes(tab)&&!form&&!modal&&!document.querySelector('input:focus,textarea:focus');
 window.MR_INSTALL_REMOTE=(fresh)=>{if(!fresh||!Array.isArray(fresh.appts)||!Array.isArray(fresh.services))return;db=fresh;render();updateGreeting();};
@@ -1956,7 +1956,7 @@ function finRevealSelection(act){
  el.scrollIntoView({block:'start',behavior:'instant'});
  if(el.matches('.fin-detail,.fin-form,.fin-old'))try{el.focus({preventScroll:true})}catch(_){}
 }
-function go(t){if(t==='fechamento')t='visao';closeModal();tab=t;form='';editing=null;warning='';menu=false;moneyFocusId=null;render();if((t==='agenda'||t==='visao')&&window.MR_REFRESH_PUBLIC_BOOKINGS)window.MR_REFRESH_PUBLIC_BOOKINGS();try{window.scrollTo({top:0,behavior:'instant'})}catch(_){}}
+function go(t){if(t==='fechamento')t='visao';if(t==='agenda'&&tab!=='agenda'){selectedDate=day();agendaMonth=selectedDate.slice(0,7);}closeModal();tab=t;form='';editing=null;warning='';menu=false;moneyFocusId=null;render();if((t==='agenda'||t==='visao')&&window.MR_REFRESH_PUBLIC_BOOKINGS)window.MR_REFRESH_PUBLIC_BOOKINGS();try{window.scrollTo({top:0,behavior:'instant'})}catch(_){}}
 const ensureClient=(name,phone='')=>ensureClientRef(name,phone);
 root.addEventListener('click',e=>{if(e.target.closest('.hamb')){menu=!menu;render();return}if(e.target.closest('.shade')||e.target.closest('.close-menu')){menu=false;render();return}const nav=e.target.closest('[data-tab]');if(nav){go(nav.dataset.tab);return}const target=e.target.closest('[data-act]');if(!target)return;const raw=target.dataset.act,sep=raw.indexOf(':'),act=sep<0?raw:raw.slice(0,sep),arg=sep<0?'':raw.slice(sep+1);const a=db.appts.find(z=>z.id===Number(arg));warning='';
  if(['openPublicLink','copyPublicLink','sharePublicLink'].includes(act)){
@@ -2107,7 +2107,7 @@ if(act==='agPrev'||act==='agNext'){
  else {const x=dayObj(agendaMonth+'-01');x.setMonth(x.getMonth()+direction);agendaMonth=iso(x).slice(0,7);}
  form='';render();return;
 }
-if(act==='agToday'){selectedDate=day();agendaMonth=day().slice(0,7);form='';render();return}
+if(act==='agToday'){selectedDate=day();agendaMonth=selectedDate.slice(0,7);form='';render();return}
 if(act==='goDay'){selectedDate=arg;agendaMode='dia';form='';render();return}
 if(act==='toggleRequests'){form=form==='requests'?'':'requests';render();return}
 if(act==='newblock'){form='block';render();return}
