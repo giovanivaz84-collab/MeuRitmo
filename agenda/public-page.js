@@ -62,13 +62,22 @@ async function loadSlots(date,preserveStatus=false){selectedDay=date;selectedTim
  }catch(_){$('times').innerHTML='<div class="notice" style="grid-column:1/-1">Não foi possível consultar os horários. Escolha o dia novamente.</div>';}}
 function pickTime(t){if(!slots.includes(t))return;selectedTime=t;document.querySelectorAll('[data-time]').forEach(b=>b.classList.toggle('on',b.dataset.time===t));show('personalSection',true);
  $('summary').textContent=`${service.name} · ${dateHuman(selectedDay)} às ${t} · ${publicPrice(service)}`;status('');}
-async function submit(e){e.preventDefault();if(busy||!service||!selectedDay||!selectedTime)return;const name=$('name').value.trim(),phone=$('phone').value.replace(/\D/g,'');
- if(name.length<2||name.length>60||![10,11].includes(phone.length)){status('Confira seu nome e o WhatsApp com DDD.');return;}
+function normalizeBookingPhone(value){
+ const raw=String(value??'').trim();
+ if(!/^[+\d\s().-]*$/.test(raw))return '';
+ let digits=raw.replace(/\D/g,'');
+ if(digits.startsWith('0055')&&[14,15].includes(digits.length))digits=digits.slice(4);
+ else if(digits.startsWith('55')&&[12,13].includes(digits.length))digits=digits.slice(2);
+ return /^[1-9]\d{9,10}$/.test(digits)?digits:'';
+}
+async function submit(e){e.preventDefault();if(busy||!service||!selectedDay||!selectedTime)return;const name=$('name').value.trim(),phone=normalizeBookingPhone($('phone').value);
+ if(name.length<2||name.length>60){status('Informe seu nome com pelo menos 2 caracteres.');$('name').focus();return;}
+ if(!phone){status('Informe um WhatsApp com DDD e 10 ou 11 dígitos. Você também pode incluir +55.');$('phone').focus();return;}
  busy=true;$('submit').disabled=true;status('Enviando sua solicitação...');
- try{const {data,error}=await api.rpc('meu_ritmo_public_book',{p_public_id:slug,p_service_id:service.id,p_day:selectedDay,p_time:selectedTime,p_name:name,p_phone:phone});if(error)throw error;
+ try{const {data,error}=await api.rpc('meu_ritmo_public_book',{p_public_id:slug,p_service_id:service.id,p_day:selectedDay,p_time:selectedTime,p_name:name,p_phone:phone});if(error)throw error;if(data?.ok!==true)throw Error('A solicitação não foi confirmada pelo servidor.');
  show('scheduler',false);show('thanks',true);$('thanks').innerHTML=`<div class="success"><h2>${data?.confirmed?'Agendamento confirmado!':'Solicitação enviada!'}</h2><p>${data?.confirmed?'Seu horário está confirmado.':'O profissional irá confirmar ou recusar seu pedido.'}</p><p><b>${escape(service.name)}</b> · ${escape(dateHuman(selectedDay))} às ${escape(selectedTime)}</p><p>${escape(addressText(catalog.address||{}))}</p></div><button type="button" class="primary" id="newBooking">Solicitar outro horário</button>`;
  $('newBooking').onclick=()=>location.reload();
- }catch(err){status(err?.message?.includes('horário')?'Este horário já não está disponível. Consulte outro horário.':'Não foi possível concluir: '+String(err?.message||'tente novamente'));await loadSlots(selectedDay,true);}
+ }catch(err){const msg=String(err?.message||'');if(msg.includes('horário não está disponível')){status('Este horário já não está disponível. Consulte outro horário.');await loadSlots(selectedDay,true);}else if(msg.includes('Confira nome, telefone e horário')){status('Confira os dados do cliente e tente novamente.');}else if(msg.includes('Limite de agendamentos')||err?.code==='PT429'){status(msg);}else{status('Não foi possível concluir a solicitação. Confira sua conexão e tente novamente.');}}
  finally{busy=false;$('submit').disabled=false;}}
 async function init(){if(!/^agenda-[a-f0-9]{16}$/.test(slug)){invalid();return;}if(!SUPABASE_URL || !KEY){invalid('Configuração do Supabase ausente.');return;}if(!window.supabase?.createClient){invalid('Não foi possível carregar o agendamento. Verifique sua conexão.');return;}
 api=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
