@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id);const escape=s=>String(s??'').replace(/[
 const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const slug=decodeURIComponent(location.pathname.split('/').filter(Boolean).pop()||'');
 let api=null,catalog=null,service=null,selectedDay='',selectedTime='',slots=[],busy=false;
+let availableDays=[],dayScanVersion=0,slotLoadVersion=0,dayScanFailed=false;
 const status=m=>{$('status').textContent=m;};const show=(id,on=true)=>$(id).classList.toggle('hidden',!on);
 const addressText=a=>{if(!a)return '';const parts=[[a.street,a.number].filter(Boolean).join(', '),a.extra,a.district,[a.city,a.state].filter(Boolean).join(' - '),a.cep?'CEP '+a.cep:''].filter(Boolean);return parts.join(' · ');};
 const palettes={green:['#216746','#e7f2e9'],pink:['#a34672','#f9e9f0'],purple:['#7855a6','#f0eaf8'],blue:['#32699f','#e8f0fa'],black:['#252525','#eeeeee'],terracotta:['#a65f46','#f7eae3'],beige:['#846747','#f5efe6'],wine:['#80334c','#f7e7ec']};
@@ -45,21 +46,67 @@ function openDetail(s){
  $('serviceDetail').scrollIntoView({block:'start',behavior:'smooth'});
 }
 function pickService(s){
- service=s;selectedDay='';selectedTime='';slots=[];
+ service=s;selectedDay='';selectedTime='';slots=[];availableDays=[];dayScanVersion++;slotLoadVersion++;dayScanFailed=false;
  show('serviceDetail',false);show('services',false);
  $('serviceDetail').innerHTML='<div class="svc-info"><b>'+escape(s.name)+'</b><small>'+escape(duration(s))+' · '+escape(publicPrice(s))+'</small><button class="out" type="button" id="changeService" style="background:none;border:0">Alterar serviço</button></div>';
- show('serviceDetail');$('changeService').onclick=()=>{if(busy)return;service=null;selectedDay='';selectedTime='';slots=[];show('daySection',false);show('timeSection',false);show('personalSection',false);show('serviceDetail',false);show('services');renderServices();status('');};
- renderDays();show('daySection');show('timeSection',false);show('personalSection',false);status('');
+ show('serviceDetail');$('changeService').onclick=()=>{if(busy)return;dayScanVersion++;slotLoadVersion++;service=null;selectedDay='';selectedTime='';slots=[];availableDays=[];show('daySection',false);show('timeSection',false);show('personalSection',false);show('serviceDetail',false);show('services');renderServices();status('');};
+ show('daySection');show('timeSection',false);show('personalSection',false);status('');refreshAvailableDays();
  $('daySection').scrollIntoView({block:'start',behavior:'smooth'});
 }
 const dateISO=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),n=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+n;};
 const dateHuman=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).replace(/\.$/,'');
-function renderDays(){const today=new Date();today.setHours(12,0,0,0);$('days').innerHTML=Array.from({length:14},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()+i);const iso=dateISO(d);return `<button type="button" class="day ${iso===selectedDay?'on':''}" data-day="${iso}">${escape(dateHuman(iso))}</button>`;}).join('');}
-async function loadSlots(date,preserveStatus=false){selectedDay=date;selectedTime='';show('timeSection',true);show('personalSection',false);renderDays();$('times').innerHTML='<p class="small">Consultando horários...</p>';if(!preserveStatus)status('');
- const serviceId=service.id;
- try {const {data,error}=await api.rpc('meu_ritmo_public_slots',{p_public_id:slug,p_service_id:serviceId,p_day:date});if(error)throw error;if(selectedDay!==date||!service||service.id!==serviceId)return;
- slots=Array.isArray(data)?data:[];$('times').innerHTML=slots.length?slots.map(t=>`<button type="button" class="slot" data-time="${escape(t)}">${escape(t)}</button>`).join(''):'<div class="empty" style="grid-column:1/-1">Sem horários livres neste dia. Escolha outra data.</div>';
- }catch(_){$('times').innerHTML='<div class="notice" style="grid-column:1/-1">Não foi possível consultar os horários. Escolha o dia novamente.</div>';}}
+const candidateDates=()=>{const today=new Date();today.setHours(12,0,0,0);return Array.from({length:14},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()+i);return dateISO(d);});};
+async function querySlots(serviceId,date){
+ const {data,error}=await api.rpc('meu_ritmo_public_slots',{p_public_id:slug,p_service_id:serviceId,p_day:date});
+ if(error)throw error;
+ if(!Array.isArray(data))throw Error('Resposta inválida de disponibilidade');
+ return data;
+}
+function renderDays(){
+ const dates=$('days');
+ dates.innerHTML=availableDays.map(iso=>'<button type="button" class="day '+(iso===selectedDay?'on':'')+'" data-day="'+escape(iso)+'">'+escape(dateHuman(iso))+'</button>').join('');
+ if(!availableDays.length||dayScanFailed){
+  const message=dayScanFailed?(availableDays.length?'Algumas datas não puderam ser consultadas. Atualize para verificar as demais.':'Não foi possível verificar todos os dias. Tente novamente.'):'Nenhum horário disponível nos próximos 14 dias para este serviço. Consulte outro serviço ou fale com o profissional.';
+  dates.insertAdjacentHTML('beforeend','<div class="'+(dayScanFailed?'notice':'empty')+'" style="grid-column:1/-1">'+message+'<button type="button" class="out" id="retryDays" style="display:block;border:0;background:none;cursor:pointer">Atualizar disponibilidade</button></div>');
+  $('retryDays').onclick=()=>{if(busy)return;selectedDay='';selectedTime='';slots=[];slotLoadVersion++;show('timeSection',false);show('personalSection',false);status('');refreshAvailableDays();};
+ }
+}
+async function refreshAvailableDays(){
+ if(!service)return;
+ const serviceId=service.id,version=++dayScanVersion,dates=candidateDates();
+ const current=()=>version===dayScanVersion&&service?.id===serviceId;
+ availableDays=[];dayScanFailed=false;
+ $('days').innerHTML='<p class="small" style="grid-column:1/-1" role="status">Consultando dias disponíveis...</p>';
+ let cursor=0,found=[],failed=false;
+ async function worker(){
+  while(current()&&cursor<dates.length){
+   const date=dates[cursor++];
+   try{const times=await querySlots(serviceId,date);if(!current())return;if(times.length)found.push(date);}
+   catch(_){if(!current())return;failed=true;}
+  }
+ }
+ await Promise.all(Array.from({length:4},()=>worker()));
+ if(!current())return;
+ availableDays=found.sort();dayScanFailed=failed;renderDays();
+}
+async function loadSlots(date,preserveStatus=false){
+ if(!service||!availableDays.includes(date)&&!preserveStatus)return;
+ const serviceId=service.id,version=++slotLoadVersion;
+ selectedDay=date;selectedTime='';slots=[];show('timeSection',true);show('personalSection',false);renderDays();
+ $('times').innerHTML='<p class="small">Consultando horários...</p>';if(!preserveStatus)status('');
+ const current=()=>version===slotLoadVersion&&selectedDay===date&&service?.id===serviceId;
+ try{
+  const data=await querySlots(serviceId,date);if(!current())return;
+  slots=data;
+  if(!slots.length){
+   availableDays=availableDays.filter(d=>d!==date);selectedDay='';show('timeSection',false);renderDays();
+   status('Este dia não tem mais horários livres. Escolha outra data.');
+   if(!availableDays.length)refreshAvailableDays();
+   return;
+  }
+  $('times').innerHTML=slots.map(t=>'<button type="button" class="slot" data-time="'+escape(t)+'">'+escape(t)+'</button>').join('');
+ }catch(_){if(!current())return;$('times').innerHTML='<div class="notice" style="grid-column:1/-1">Não foi possível consultar os horários. Escolha o dia novamente.</div>';}
+}
 function pickTime(t){if(!slots.includes(t))return;selectedTime=t;document.querySelectorAll('[data-time]').forEach(b=>b.classList.toggle('on',b.dataset.time===t));show('personalSection',true);
  $('summary').textContent=`${service.name} · ${dateHuman(selectedDay)} às ${t} · ${publicPrice(service)}`;status('');}
 function normalizeBookingPhone(value){
