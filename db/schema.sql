@@ -185,7 +185,7 @@ begin
     st:=jsonb_set(st,'{clients}',coalesce(st->'clients','[]'::jsonb)||jsonb_build_array(client_value),true);
     new_id:=new_id+1;
   else client_id:=(prior->>'id')::bigint; end if;
-  confirmed:=coalesce((svc->>'autoConfirm')::boolean,false);
+  confirmed:=false;
   st:=jsonb_set(st,'{appts}',coalesce(st->'appts','[]'::jsonb)||jsonb_build_array(
      jsonb_build_object('id',new_id,'clientId',client_id,'client',clean_name,'phone',clean_phone,
       'date',p_day::text,'time',p_time,'service',svc->>'name','serviceId',svc->'id',
@@ -218,7 +218,7 @@ begin
   select data into st from public.meu_ritmo_states where user_id=p.user_id;
   if st is null then return null; end if;
   select coalesce(jsonb_agg(jsonb_build_object('id',v->'id','name',v->>'name','price',v->'price',
-      'dur',v->'dur','autoConfirm',coalesce((v->>'autoConfirm')::boolean,false)) order by v->>'name'),'[]'::jsonb)
+      'dur',v->'dur','autoConfirm',false) order by v->>'name'),'[]'::jsonb)
     into services from jsonb_array_elements(coalesce(st->'services','[]'::jsonb)) t(v)
     where coalesce((v->>'online')::boolean,false)=true and coalesce((v->>'archived')::boolean,false)=false
       and coalesce((v->>'dur')::integer,0) between 15 and 240;
