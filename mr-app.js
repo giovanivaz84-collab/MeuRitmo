@@ -990,7 +990,7 @@ const finMessage=(type,o)=>{
 };
 const finActionForm=()=>{
  const common='';
- if(finForm==='expense')return `<div class="fin-form panel" tabindex="-1"><div class="fin-row"><h3>Nova despesa</h3>${btn('finCancel','Fechar','outline mini')}</div><form id="frmFinExpense"><div class="fields"><div class="field wide"><label>Descrição</label><input name="label" maxlength="80" required placeholder="Ex.: Aluguel do salão"></div><div class="field"><label>Valor (R$)</label><input name="amount" type="number" step="0.01" min="0.01" required placeholder="0,00"></div><div class="field"><label>Vencimento</label><input name="due" type="date" value="${day(7)}" required></div><div class="field wide"><label for="finExpenseType">Tipo de gasto</label><select id="finExpenseType" name="costType" aria-describedby="finExpenseTypeHelp" required><option value="fixo">Contas do negócio</option><option value="materiais">Compra de materiais</option><option value="retirada">Retirada pessoal</option></select><p class="little" id="finExpenseTypeHelp" aria-live="polite">Aluguel, água, energia, telefone e internet.</p></div><div class="field wide"><label>Mês ao qual o gasto se refere</label><input type="month" name="resultMonth" value="${day().slice(0,7)}" required><p class="little">Esse mês define o período dos custos. A data do pagamento define o Fluxo de caixa.</p></div><div class="field wide"><label>Situação</label><select name="situation"><option value="pending">Vou pagar depois</option><option value="paid">Já paguei</option></select></div><div class="field"><label>Se já pagou: data real</label><input name="paidDate" type="date" value="${day()}" max="${day()}"></div><div class="field wide"><label>Se já pagou: forma de pagamento</label><select name="method"><option value="" selected>Selecione a forma</option>${finMethods.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div><div class="field wide"><label>Repetição</label><label class="checkline"><input name="recurring" type="checkbox" value="yes"> Repetir mensalmente</label><p class="little">Cada mês cria uma conta A pagar; o pagamento nunca é automático.</p></div></div>${common}<div class="buttons"><button class="btn">Salvar despesa</button></div></form></div>`;
+ if(finForm==='expense')return `<div class="fin-form panel" tabindex="-1"><div class="fin-row"><h3>Nova despesa</h3>${btn('finCancel','Fechar','outline mini')}</div><form id="frmFinExpense"><div class="fields"><div class="field wide"><label>Descrição</label><input name="label" maxlength="80" required placeholder="Ex.: Aluguel do salão"></div><div class="field"><label>Valor (R$)</label><input name="amount" type="number" step="0.01" min="0.01" required placeholder="0,00"></div><div class="field"><label>Vencimento</label><input name="due" type="date" value="${day()}" required></div><div class="field wide"><label for="finExpenseType">Tipo de gasto</label><select id="finExpenseType" name="costType" aria-describedby="finExpenseTypeHelp" required><option value="fixo">Contas do negócio</option><option value="materiais">Compra de materiais</option><option value="retirada">Retirada pessoal</option></select><p class="little" id="finExpenseTypeHelp" aria-live="polite">Aluguel, água, energia, telefone e internet.</p></div><div class="field wide"><label>Mês ao qual o gasto se refere</label><input type="month" name="resultMonth" value="${day().slice(0,7)}" required><p class="little">Esse mês define o período dos custos. A data do pagamento define o Fluxo de caixa.</p></div><div class="field wide"><label>Situação</label><select name="situation"><option value="pending">Vou pagar depois</option><option value="paid">Já paguei</option></select></div><div class="field"><label>Se já pagou: data real</label><input name="paidDate" type="date" value="${day()}" max="${day()}"></div><div class="field wide"><label>Se já pagou: forma de pagamento</label><select name="method"><option value="" selected>Selecione a forma</option>${finMethods.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div><div class="field wide"><label>Repetição</label><label class="checkline"><input name="recurring" type="checkbox" value="yes"> Repetir mensalmente</label><p class="little">Cada mês cria uma conta A pagar; o pagamento nunca é automático.</p></div></div>${common}<div class="buttons"><button class="btn">Salvar despesa</button></div></form></div>`;
  if(finForm==='sale'){
   const serviceList=db.services.filter(x=>!x.archived);
   return `<div class="fin-form panel" tabindex="-1"><div class="fin-row"><h3>Nova venda</h3>${btn('finCancel','Fechar','outline mini')}</div><div class="segchoices">${[['rapida','Venda rápida'],['servico','Serviço cadastrado']].map(([x,l])=>`<button type="button" data-act="finSaleKind:${x}" class="segchoice ${finSaleKind===x?'picked':''}">${l}</button>`).join('')}</div><form id="frmFinSale"><input type="hidden" name="kind" value="${finSaleKind}"><div class="fields">${finSaleKind==='servico'?`<div class="field wide"><label>Serviço</label><select id="finService" name="serviceId" required>${serviceList.map(s=>`<option value="${s.id}" data-price="${s.price}" data-cost="${s.materialCost??''}">${safe(s.name)} · ${money(s.price)}</option>`).join('')}</select><p class="little">Preço e custo estimado vêm do cadastro; você pode ajustar somente nesta venda.</p></div>`:`<div class="field wide"><label>Descrição (opcional)</label><input name="label" placeholder="Ex.: Esmalte ou venda rápida" maxlength="70"></div>`}<div class="field"><label>Valor da venda (R$)</label><input id="finSaleAmount" name="amount" type="number" step="0.01" min="0.01" ${finSaleKind==='servico'?`value="${serviceList[0]?.price||''}"`:''} required></div><div class="field wide"><label>Pagamento</label><select name="situation" id="finSaleSituation"><option value="paid">Já recebi / crédito aprovado</option><option value="pending">Vou receber depois</option></select></div><div class="field"><label>Cliente (opcional se já recebido)</label><input name="client" placeholder="Nome do cliente" maxlength="80"></div><div class="field"><label>Telefone (opcional)</label><input name="phone" type="tel" placeholder="31 99999-9999" maxlength="18"></div><div class="field"><label>Data prevista, se pendente</label><input name="due" type="date">${receiptDueChoice('due',day())}</div><div class="field"><label>Data real, se já recebeu</label><input name="paidDate" type="date" value="${day()}" max="${day()}"></div><div class="field wide"><p class="little">No crédito aprovado, o repasse entra automaticamente na data calculada pelo prazo cadastrado em Meu Negócio, ou 30 dias se não configurado.</p></div><div class="field"><label>Forma escolhida pelo cliente (mesmo se ainda pendente)</label><select name="method"><option value="" selected>Selecione a forma</option>${finMethods.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div><div class="field wide fin-credit-help" data-fin-credit-help hidden><b>Recebimento no crédito</b><p>O repasse entra automaticamente na data calculada pelo prazo de Meu Negócio. Sem prazo cadastrado, usamos 30 dias. Não é preciso confirmar cada repasse.</p></div>${finSaleKind==='rapida'?`<div class="field wide"><label class="checkline"><input type="checkbox" data-fin-cost-switch ${finSaleCost?'checked':''}> Sei quanto custou o material ou produto vendido</label></div>`:''}<div class="field wide" ${finSaleKind==='rapida'&&!finSaleCost?'hidden':''} data-fin-cost-field><label>Custo de material/produto (R$) — opcional</label><input name="materialCost" type="number" step="0.01" min="0" value="${finSaleKind==='servico'?serviceList[0]?.materialCost??'':''}" placeholder="Se souber, informe"></div></div>${common}<p class="error" role="alert">${safe(warning)}</p><div class="buttons"><button class="btn">Registrar venda</button></div></form></div>`;
@@ -1081,13 +1081,13 @@ function finHandleClick(act,arg,origin,row){
  if(act==='finDueFilter'){if(!['todas','vencidas','hoje','proximas'].includes(arg))return false;finDueFilter=arg;finHistoryLimit=12;finDetailRef=null;finForm='';return true;}
  if(act==='finQuickPay'){const [type,ref]=String(arg).split('|'),o=finRecord(type,ref);if(!o||balance(o)<=0.005)return true;finDetailRef=arg;finDetailOrigin=origin||'accounts';finDetailRowIndex=row===undefined?null:Number(row);finForm='pay';finNotice='';warning='';return true;}
 
- if(act==='finPeriod'){finPeriod=arg;if(!finHistory)finAnchor=day();else finClampHistoryAnchor();finHistoryLimit=12;finDetailRef=null;finForm='';return true}
+ if(act==='finPeriod'){finPeriod=arg;finAnchor=day();finHistoryLimit=12;finDetailRef=null;finForm='';return true}
  if(act==='finPrev'||act==='finNext'){const delta=act==='finPrev'?-1:1;if(finHistory&&delta>0&&!finHistoryCanNext())return true;const next=finNavigateAnchor(finAnchor,delta);finAnchor=finHistory&&next>day()?day():next;finHistoryLimit=12;finDetailRef=null;finForm='';return true}
  if(act==='finToday'){finAnchor=day();finHistoryLimit=12;finDetailRef=null;finForm='';return true}
- if(act==='finCategory'){finDueFilter='todas';finCategory=arg;finHistory=false;finDetailRef=null;finForm='';finHistoryLimit=12;return true}
- if(act==='finHistory'){finHistory=true;finHistoryType='recebido';finClampHistoryAnchor();finOverdueOpen=false;finHistoryLimit=12;finDetailRef=null;finForm='';return true}
+ if(act==='finCategory'){finAnchor=day();finDueFilter='todas';finCategory=arg;finHistory=false;finDetailRef=null;finForm='';finHistoryLimit=12;return true}
+ if(act==='finHistory'){finAnchor=day();finHistory=true;finHistoryType='recebido';finOverdueOpen=false;finHistoryLimit=12;finDetailRef=null;finForm='';return true}
  if(act==='finHistoryType'){if(!['recebido','pago','receber','pagar'].includes(arg))return true;finHistoryType=arg;finHistoryLimit=12;finDetailRef=null;finForm='';return true}
- if(act==='finSummary'||act==='finHistoryClose'){finHistory=false;if(!['pagar','receber'].includes(finCategory))finCategory='pagar';finHistoryLimit=12;finDetailRef=null;finForm='';return true}
+ if(act==='finSummary'||act==='finHistoryClose'){finAnchor=day();finDueFilter='todas';finHistory=false;if(!['pagar','receber'].includes(finCategory))finCategory='pagar';finHistoryLimit=12;finDetailRef=null;finForm='';return true}
  if(act==='finMore'){finHistoryLimit+=12;return true}
  if(act==='finRecurringToggle'){finRecurringOpen=!finRecurringOpen;return true}
  if(act==='finRecurringState'){const p=db.finRecurring.find(x=>String(x.id)===String(arg));if(p){p.active=!p.active;finNotice=p.active?'Repetição reativada.':'Repetição interrompida para os próximos meses; contas já criadas permanecem no histórico.';}return true}
@@ -1965,7 +1965,7 @@ function anchorScreenToToday(t){
  if(!['agenda','dinheiro','resultados'].includes(t))return;
  const current=day();
  if(t==='agenda'){selectedDate=current;agendaMonth=current.slice(0,7);}
- if(t==='dinheiro')finAnchor=current;
+ if(t==='dinheiro'){finAnchor=current;finDueFilter='todas';finHistoryLimit=12;}
  if(t==='resultados')resAnchor=current;
 }
 function go(t){if(t==='fechamento')t='visao';anchorScreenToToday(t);closeModal();tab=t;form='';editing=null;warning='';menu=false;moneyFocusId=null;render();if((t==='agenda'||t==='visao')&&window.MR_REFRESH_PUBLIC_BOOKINGS)window.MR_REFRESH_PUBLIC_BOOKINGS();try{window.scrollTo({top:0,behavior:'instant'})}catch(_){}}
@@ -2084,7 +2084,7 @@ if(act==='linkBookingClient'&&form==='appt'&&bookingIdentityMismatch){
 }
 if(act==='fromClientBook'){
  const c=clientById(selectedClientId);if(!c)return;
- appointmentClientId=c.id;bookingIdentityMismatch=false;newApptClient=c.name;newApptPhone=c.phone||'';newApptTime='';newApptException=false;form='appt';selectedDate=day(1);tab='agenda';agendaMode='dia';render();return;
+ appointmentClientId=c.id;bookingIdentityMismatch=false;newApptClient=c.name;newApptPhone=c.phone||'';newApptTime='';newApptException=false;form='appt';selectedDate=day();agendaMonth=selectedDate.slice(0,7);tab='agenda';agendaMode='dia';render();return;
 }
 if(act==='clientWhatsapp'){const c=clientById(selectedClientId);if(!c?.phone)return;modal={type:'clientWhatsapp',id:c.id};render();return;}
 if(act==='clientHistory'){modal={type:'clientHistory',id:Number(arg)};render();return;}
@@ -2092,7 +2092,7 @@ if(act==='clientCollect'){const c=clientById(Number(arg));if(!c||!overdueAmount(
 if(act==='clearMoneyFocus'){moneyFocusId=null;render();return;}
 if(act==='clientMoney'||act==='historyMoney'){
  const linked=act==='historyMoney'?db.appts.find(a=>a.id===Number(arg)):owedFor(Number(arg)).sort((a,b)=>(a.dueDate||'9999').localeCompare(b.dueDate||'9999'))[0];
- moneyFocusId=linked?.id||null;closeModal();tab='dinheiro';form='';render();root.querySelector('#finDetail')?.scrollIntoView({behavior:'instant',block:'start'});return;
+ moneyFocusId=linked?.id||null;closeModal();finAnchor=day();tab='dinheiro';form='';render();root.querySelector('#finDetail')?.scrollIntoView({behavior:'instant',block:'start'});return;
 }
 if(act==='copyClientCollect'){
  const field=root.querySelector('#clCollectText');if(!field)return;
@@ -2232,15 +2232,15 @@ if(act==='nav'){go(arg);return}
 if(act==='public'){shareSlot=null;tab='public';menu=false;publicDone=false;publicTime='';publicDraft={name:'',phone:''};publicMismatch=false;const opts=db.services.filter(publicServiceVisible);if(opts.length&&!opts.some(s=>s.id===publicService))publicService=opts[0].id}
 if(act==='linkinfo'){tab='info';menu=false}
 if(act==='cancel'){form='';editing=null}
-if(act==='newappt'){appointmentClientId=null;bookingIdentityMismatch=false;tab='agenda';form='appt';newApptTime='';newApptClient='';newApptPhone='';newApptException=false}
+if(act==='newappt'){if(tab!=='agenda')anchorScreenToToday('agenda');appointmentClientId=null;bookingIdentityMismatch=false;tab='agenda';form='appt';newApptTime='';newApptClient='';newApptPhone='';newApptException=false}
 if(act==='newclient'){tab='clientes';form='client'}
 if(act==='customer'){clientSearch=decodeURIComponent(arg);tab='cliente'}
 if(act==='addservice'){tab='servicos';form='service';editing=null;serviceDetailId=null;serviceDraft=serviceFormDraft(null)}
 if(act==='edit'){tab='servicos';form='service';editing=db.services.find(s=>s.id===Number(arg))||null;serviceDraft=serviceFormDraft(editing)}
 if(act==='toggle'){const s=db.services.find(s=>s.id===Number(arg));if(s&&!s.archived)s.online=!s.online}
-if(act==='expense'||act==='quickExpense'){tab='dinheiro';form='expense'}
-if(act==='income'||act==='quickIncome'){tab='dinheiro';form='income';entryDate=act==='quickIncome'?closeDate:day()}
-if(act==='rescheduleExpense'||act==='rescheduleReceipt'){tab='dinheiro';form=act;editing=Number(arg)}
+if(act==='expense'||act==='quickExpense'){finAnchor=day();tab='dinheiro';form='expense'}
+if(act==='income'||act==='quickIncome'){finAnchor=day();tab='dinheiro';form='income';entryDate=day()}
+if(act==='rescheduleExpense'||act==='rescheduleReceipt'){finAnchor=day();tab='dinheiro';form=act;editing=Number(arg)}
 if(act==='chooseService'){publicService=Number(arg);publicTime=shareSlot?.start||''}
 if(act==='chooseDay'){publicDate=day(Number(arg));publicTime=''}
 if(act==='chooseTime')publicTime=arg;
@@ -2544,8 +2544,17 @@ window.addEventListener('focus',()=>{
 window.addEventListener('pageshow',event=>{
  if(event.persisted&&!document.hidden){dateScreenSuspended=false;resumeDateScreen();}
 });
-// A Visão continua acompanhando a hora sem exigir nenhum toque.
-setInterval(()=>{if(!document.hidden&&tab==='visao'&&!modal&&!menu&&!document.getElementById('mrNameBackdrop'))render()},60000);
+// A Visão acompanha a hora; na mudança do dia as consultas retornam ao dia atual.
+let lastDateScreenDay=day();
+setInterval(()=>{
+ if(document.hidden)return;
+ const current=day();
+ if(current!==lastDateScreenDay){
+  if(modal||menu||form||(tab==='dinheiro'&&finForm)||document.getElementById('mrNameBackdrop')||screen.querySelector('input:focus,textarea:focus,select:focus'))return;
+  lastDateScreenDay=current;resumeDateScreen();return;
+ }
+ if(tab==='visao'&&!modal&&!menu&&!document.getElementById('mrNameBackdrop'))render();
+},60000);
 
 render();
 if(db.settings.preferredNameAsked!==true)openNameDialog(true);
