@@ -49,3 +49,14 @@ pública em um Supabase vazio. Os resultados e bloqueios desta correção estão
 ## Proteções adicionais
 
 Consulte [VALIDACAO_SEGURANCA.md](VALIDACAO_SEGURANCA.md) para os testes de logo, cabeçalhos, limite de reservas, migração e rollback. O esquema inicial inclui essas proteções; bancos existentes usam a migração específica. A aplicação na produção permanece separada da homologação.
+
+## Comunicação assistida pelo WhatsApp
+
+- **Agenda:** a aprovação mantém a operação atual e utiliza o modelo de mensagem configurado.
+- **Visão:** em "Próximas 2 horas", cada atendimento futuro aprovado pode abrir uma mensagem de lembrete e solicitação de presença. A Agenda também disponibiliza a ação em horários futuros.
+- A presença é registrada manualmente (não registrada, aguardando resposta, confirmada, solicitou reagendamento); não altera a aprovação, não bloqueia/libera horários e não envia mensagens. Um reagendamento efetivo limpa a confirmação anterior.
+- **Finalização:** depois de salvar o atendimento, é possível dispensar ou preparar um agradecimento. O botão também existe no histórico de atendimentos realizados do cliente. Não cria pendências e não altera o pagamento.
+- **Meu Negócio > Mensagens pelo WhatsApp:** os três modelos são editáveis, com campos `{nome}`, `{servico}`, `{data}`, `{hora}`, `{negocio}`. Textos vazios usam os padrões. O destaque da confirmação pode ser configurado para 30, 60 ou 120 minutos antes, sem mudar o período de duas horas da Visão.
+- O envio é feito manualmente no WhatsApp (comum ou Business). O aplicativo não consulta mensagens, não infere envio/entrega/resposta e não faz disparos. Não usa API paga nem requer migração SQL; os novos campos são salvos no JSON privado existente.
+
+QA: `npm run test:whatsapp` usa as funções e os manipuladores reais do HTML em ambiente Node isolado, com estado fictício e abertura do WhatsApp interceptada. Para homologação, testar no navegador/celular com conta fictícia separada, incluindo abertura do WhatsApp real, retorno à Visão, sincronização, conclusão com recebimento integral/parcial/nenhum/crédito e ausência de telefone. Não enviar mensagens a clientes de produção durante QA.
