@@ -17,7 +17,7 @@ const as = async id => {
   await db.exec(`reset role; set role authenticated; set "request.jwt.claim.sub"='${id}';`);
 };
 try {
-  await db.exec(`create role anon; create role authenticated;
+  await db.exec(`create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth; create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql stable as
       $$select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid$$;

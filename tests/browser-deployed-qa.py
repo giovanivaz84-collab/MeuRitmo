@@ -24,16 +24,26 @@ with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,proxy=proxy)
     context=browser.new_context(viewport={'width':390,'height':844})
     try:
-        if os.environ.get('MEURITMO_QA_TLS_BRIDGE')=='1':context.route('https://**/*',forward)
+        def guard(route):
+            host=urlparse(route.request.url).hostname
+            if host not in allowed:
+                route.abort()
+                return
+            if os.environ.get('MEURITMO_QA_TLS_BRIDGE')=='1':
+                forward(route)
+            else:
+                route.continue_()
+        context.route('https://**/*',guard)
         page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         owner=accounts[1]
         response=page.goto(base+'/agenda/'+owner['slug'])
         assert response.status==200
         assert response.headers['x-content-type-options']=='nosniff'
         assert "frame-ancestors 'none'" in response.headers['content-security-policy']
-        page.locator('#services button').first.click();page.locator('#days button').nth(1).click();page.locator('#times button').first.click()
+        page.locator('[data-service]').first.click();page.locator('#chooseDetail').click();page.locator('[data-day]').nth(1).click(timeout=30000);page.locator('[data-time]').first.click()
         page.locator('#name').fill('Cliente homologação publicada');page.locator('#phone').fill('31966660000');page.locator('#submit').click()
         expect(page.locator('#thanks')).to_contain_text('Solicitação enviada!')
+        expect(page.locator('#thanks')).to_contain_text('Seu horário ainda não foi confirmado')
         print('PASS: deployed QA public booking with CSP and pinned SDK integrity')
         page.goto(base);page.locator('#mrEmail').fill(owner['email']);page.locator('#mrPassword').fill(owner['password']);page.locator('#mrAuthSubmit').click()
         expect(page.locator('#rt')).to_be_visible(timeout=20000)

@@ -1,10 +1,13 @@
--- Esquema inicial da versão 0.10.25. Aplicar somente em projeto novo.
+-- Esquema inicial do núcleo MeuRitmo, consolidado em 22/12/2026.
+-- Reproduz as funções e permissões do piloto de dezembro + correções pontuais #12.
+-- Aplicar APENAS em projeto Supabase novo, como postgres; nunca em banco existente.
+-- O painel privado tem implantação separada e não é inicializado por este arquivo.
 
 begin;
 
 create schema meuritmo_private;
 
-revoke all on schema meuritmo_private from public, anon, authenticated;
+revoke all on schema meuritmo_private from public, anon, authenticated, service_role;
 
 create table public.meu_ritmo_public_profiles (
   user_id uuid not null,
@@ -24,9 +27,11 @@ create table public.meu_ritmo_public_profiles (
 
 alter table public.meu_ritmo_public_profiles enable row level security;
 
-revoke all on table public.meu_ritmo_public_profiles from public, anon, authenticated;
+revoke all on table public.meu_ritmo_public_profiles from public, anon, authenticated, service_role;
 
-grant select, insert, update on table public.meu_ritmo_public_profiles to authenticated;
+-- MAINTAIN is present in the current production ACL; do not change existing grants in migrations.
+grant select, insert, update, maintain on table public.meu_ritmo_public_profiles to authenticated;
+grant all on table public.meu_ritmo_public_profiles to service_role;
 
 create table public.meu_ritmo_states (
   user_id uuid not null,
@@ -42,9 +47,11 @@ create table public.meu_ritmo_states (
 
 alter table public.meu_ritmo_states enable row level security;
 
-revoke all on table public.meu_ritmo_states from public, anon, authenticated;
+revoke all on table public.meu_ritmo_states from public, anon, authenticated, service_role;
 
-grant select, insert, update on table public.meu_ritmo_states to authenticated;
+-- MAINTAIN is present in the current production ACL; do not change existing grants in migrations.
+grant select, insert, update, maintain on table public.meu_ritmo_states to authenticated;
+grant all on table public.meu_ritmo_states to service_role;
 
 create policy "Proprietario pode alterar seus dados" on public.meu_ritmo_states as PERMISSIVE for UPDATE to authenticated using ((( SELECT auth.uid() AS uid) = user_id)) with check ((( SELECT auth.uid() AS uid) = user_id));
 
@@ -64,11 +71,15 @@ create table meuritmo_private.public_booking_rate (
   created_at timestamptz not null default clock_timestamp()
 );
 alter table meuritmo_private.public_booking_rate enable row level security;
-revoke all on table meuritmo_private.public_booking_rate from public, anon, authenticated;
+revoke all on table meuritmo_private.public_booking_rate from public, anon, authenticated, service_role;
 create index public_booking_rate_owner_time on meuritmo_private.public_booking_rate(owner_id, created_at);
 
-create or replace function meuritmo_private.safe_logo_data(p_logo text)
-returns text language plpgsql immutable set search_path = '' as $safe_logo$
+CREATE OR REPLACE FUNCTION meuritmo_private.safe_logo_data(p_logo text)
+ RETURNS text
+ LANGUAGE plpgsql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
 declare payload text; head bytea; kind text;
 begin
   if p_logo is null or octet_length(p_logo)>4194368
@@ -83,8 +94,8 @@ begin
   return '';
 exception when others then return '';
 end;
-$safe_logo$;
-revoke all on function meuritmo_private.safe_logo_data(text) from public, anon, authenticated;
+$function$;
+revoke all on function meuritmo_private.safe_logo_data(text) from public, anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION meuritmo_private.mr_slot_open(p_state jsonb, p_service jsonb, p_day date, p_minutes integer)
  RETURNS boolean
@@ -139,7 +150,7 @@ exception when others then return false;
 end;
 $function$;
 
-revoke all on function meuritmo_private.mr_slot_open(p_state jsonb, p_service jsonb, p_day date, p_minutes integer) from public, anon, authenticated;
+revoke all on function meuritmo_private.mr_slot_open(p_state jsonb, p_service jsonb, p_day date, p_minutes integer) from public, anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.meu_ritmo_public_book(p_public_id text, p_service_id bigint, p_day date, p_time text, p_name text, p_phone text)
  RETURNS jsonb
@@ -164,7 +175,7 @@ begin
     where value->>'id'=p_service_id::text limit 1;
   if not meuritmo_private.mr_slot_open(st,svc,p_day,minutes) then raise exception 'Este horário não está disponível. Escolha outro.'; end if;
   if (select count(*) from jsonb_array_elements(coalesce(st->'appts','[]'::jsonb)) t(v)
-      where v->>'phone'=clean_phone and v->>'date'=p_day::text and v->>'status' in ('request','planned')) >= 4
+      where regexp_replace(coalesce(v->>'phone',''),'[^0-9]','','g') = clean_phone and v->>'date'=p_day::text and v->>'status' in ('request','planned')) >= 4
   then raise exception 'Limite de agendamentos para este telefone neste dia. Fale com o profissional.'; end if;
   -- The state row is already locked, serializing this quota per business.
   delete from meuritmo_private.public_booking_rate as r where r.owner_id=booking.owner_id
@@ -185,7 +196,7 @@ begin
     st:=jsonb_set(st,'{clients}',coalesce(st->'clients','[]'::jsonb)||jsonb_build_array(client_value),true);
     new_id:=new_id+1;
   else client_id:=(prior->>'id')::bigint; end if;
-  confirmed:=coalesce((svc->>'autoConfirm')::boolean,false);
+  confirmed:=false;
   st:=jsonb_set(st,'{appts}',coalesce(st->'appts','[]'::jsonb)||jsonb_build_array(
      jsonb_build_object('id',new_id,'clientId',client_id,'client',clean_name,'phone',clean_phone,
       'date',p_day::text,'time',p_time,'service',svc->>'name','serviceId',svc->'id',
@@ -199,9 +210,9 @@ begin
 end;
 $function$;
 
-revoke all on function public.meu_ritmo_public_book(p_public_id text, p_service_id bigint, p_day date, p_time text, p_name text, p_phone text) from public, anon, authenticated;
+revoke all on function public.meu_ritmo_public_book(p_public_id text, p_service_id bigint, p_day date, p_time text, p_name text, p_phone text) from public, anon, authenticated, service_role;
 
-grant execute on function public.meu_ritmo_public_book(p_public_id text, p_service_id bigint, p_day date, p_time text, p_name text, p_phone text) to anon, authenticated;
+grant execute on function public.meu_ritmo_public_book(p_public_id text, p_service_id bigint, p_day date, p_time text, p_name text, p_phone text) to anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.meu_ritmo_public_catalog(p_public_id text)
  RETURNS jsonb
@@ -218,19 +229,29 @@ begin
   select data into st from public.meu_ritmo_states where user_id=p.user_id;
   if st is null then return null; end if;
   select coalesce(jsonb_agg(jsonb_build_object('id',v->'id','name',v->>'name','price',v->'price',
-      'dur',v->'dur','autoConfirm',coalesce((v->>'autoConfirm')::boolean,false)) order by v->>'name'),'[]'::jsonb)
+      'dur',v->'dur','autoConfirm',false,
+      'category',left(btrim(coalesce(v->>'publicCategory','')),70),
+      'description',left(coalesce(v->>'publicDescription',''),300),
+      'photo',meuritmo_private.safe_logo_data(case when length(v->>'publicPhoto')<=160000 then v->>'publicPhoto' else '' end),
+      'priority',case when v->>'publicPriority' in ('high','low') then v->>'publicPriority' else 'normal' end,
+      'priceFrom',coalesce(v->'publicPriceFrom'='true'::jsonb,false)) order by v->>'name'),'[]'::jsonb)
     into services from jsonb_array_elements(coalesce(st->'services','[]'::jsonb)) t(v)
     where coalesce((v->>'online')::boolean,false)=true and coalesce((v->>'archived')::boolean,false)=false
-      and coalesce((v->>'dur')::integer,0) between 15 and 240;
+      and coalesce((v->>'dur')::integer,0) between 15 and 240
+      and coalesce((v->>'dur')::integer,0) % 15 = 0;
   return jsonb_build_object('business',p.business_name,'phone',p.contact_phone,'address',p.address,
       'logo',meuritmo_private.safe_logo_data(st#>>'{settings,logoData}'),
+      'cover',meuritmo_private.safe_logo_data(case when length(st#>>'{settings,publicCover}')<=240000 then st#>>'{settings,publicCover}' else '' end),
+      'description',left(coalesce(st#>>'{settings,publicDescription}',''),300),
+      'palette',case when st#>>'{settings,publicPalette}' in ('green','pink','purple','blue','black','terracotta','beige','wine') then st#>>'{settings,publicPalette}' else 'green' end,
+      'categories',coalesce((select jsonb_agg(c.value order by c.ord) from jsonb_array_elements(case when jsonb_typeof(st#>'{settings,publicCategories}')='array' then st#>'{settings,publicCategories}' else '[]'::jsonb end) with ordinality c(value,ord) where jsonb_typeof(c.value)='string' and exists(select 1 from jsonb_array_elements(services) svc where svc->'category'=c.value)), '[]'::jsonb),
       'services',services);
 end;
 $function$;
 
-revoke all on function public.meu_ritmo_public_catalog(p_public_id text) from public, anon, authenticated;
+revoke all on function public.meu_ritmo_public_catalog(p_public_id text) from public, anon, authenticated, service_role;
 
-grant execute on function public.meu_ritmo_public_catalog(p_public_id text) to anon, authenticated;
+grant execute on function public.meu_ritmo_public_catalog(p_public_id text) to anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.meu_ritmo_public_slots(p_public_id text, p_service_id bigint, p_day date)
  RETURNS jsonb
@@ -256,9 +277,9 @@ begin
 end;
 $function$;
 
-revoke all on function public.meu_ritmo_public_slots(p_public_id text, p_service_id bigint, p_day date) from public, anon, authenticated;
+revoke all on function public.meu_ritmo_public_slots(p_public_id text, p_service_id bigint, p_day date) from public, anon, authenticated, service_role;
 
-grant execute on function public.meu_ritmo_public_slots(p_public_id text, p_service_id bigint, p_day date) to anon, authenticated;
+grant execute on function public.meu_ritmo_public_slots(p_public_id text, p_service_id bigint, p_day date) to anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.meu_ritmo_save_state(new_data jsonb, expected_revision bigint)
  RETURNS bigint
@@ -266,8 +287,8 @@ CREATE OR REPLACE FUNCTION public.meu_ritmo_save_state(new_data jsonb, expected_
  SET search_path TO ''
 AS $function$ declare next_revision bigint; begin if auth.uid() is null then raise exception 'AUTH_REQUIRED' using errcode='42501'; end if; if jsonb_typeof(new_data) is distinct from 'object' then raise exception 'INVALID_DATA' using errcode='22023'; end if; update public.meu_ritmo_states set data=new_data, revision=revision+1, updated_at=now() where user_id=(select auth.uid()) and revision=expected_revision returning revision into next_revision; if next_revision is null then raise sqlstate 'PT409' using message='STATE_CONFLICT'; end if; return next_revision; end $function$;
 
-revoke all on function public.meu_ritmo_save_state(new_data jsonb, expected_revision bigint) from public, anon, authenticated;
+revoke all on function public.meu_ritmo_save_state(new_data jsonb, expected_revision bigint) from public, anon, authenticated, service_role;
 
-grant execute on function public.meu_ritmo_save_state(new_data jsonb, expected_revision bigint) to authenticated;
+grant execute on function public.meu_ritmo_save_state(new_data jsonb, expected_revision bigint) to authenticated, service_role;
 
 commit;

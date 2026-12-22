@@ -52,13 +52,15 @@ with sync_playwright() as p:
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.goto(base + '/agenda/' + account['slug'])
-            page.locator('#services button').first.click()
-            page.locator('#days button').nth(1).click()
-            page.locator('#times button').first.click()
+            page.locator('[data-service]').first.click()
+            page.locator('#chooseDetail').click()
+            page.locator('[data-day]').nth(1).click(timeout=30000)
+            page.locator('[data-time]').first.click()
             page.locator('#name').fill('Cliente navegador QA ' + str(index))
             page.locator('#phone').fill('31988880000')
             page.locator('#submit').click()
             expect(page.locator('#thanks')).to_contain_text('Solicitação enviada!')
+            expect(page.locator('#thanks')).to_contain_text('Seu horário ainda não foi confirmado')
             passed += 1
             print('PASS: mobile public reservation, business ' + str(index + 1))
 

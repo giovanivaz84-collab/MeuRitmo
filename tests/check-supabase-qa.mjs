@@ -39,11 +39,12 @@ for(const account of accounts){
 }
 const service = {
   id:1,name:'Serviço fictício QA',price:50,dur:30,materialCost:0,
-  online:true,autoConfirm:false,
+  online:true,autoConfirm:true, // Legacy preference must never auto-confirm a public booking.
+  publicCategory:'Cuidados',publicDescription:'Descrição teste QA',publicPriority:'high',publicPriceFrom:true,
   availability:{mode:'custom',days:Array.from({length:7},()=>({start:'09:00',end:'18:00'}))}
 };
 for (const account of accounts) {
-  account.state = {services:[service],clients:[],appts:[],blocks:[],proposals:[],expenses:[],extras:[],advanceResolutions:{},closings:{},finRecurring:[],finAudit:[],settings:{business:'Negócio fictício QA',contactPhone:'31999990000',closing:'18:00',cardTermDays:30,publicPageId:account.slug,address:{street:'Rua fictícia QA',number:'1',district:'Bairro fictício',city:'Belo Horizonte',state:'MG',cep:'30140000'}}};
+  account.state = {services:[service,{...service,id:2,name:'Duração inválida QA',dur:20}],clients:[],appts:[],blocks:[],proposals:[],expenses:[],extras:[],advanceResolutions:{},closings:{},finRecurring:[],finAudit:[],settings:{business:'Negócio fictício QA',contactPhone:'31999990000',closing:'18:00',cardTermDays:30,publicPageId:account.slug,address:{street:'Rua fictícia QA',number:'1',district:'Bairro fictício',city:'Belo Horizonte',state:'MG',cep:'30140000'}}};
   await check('authenticated owner creates private state and published profile',async () => {
     assert.ok((await request('/rest/v1/meu_ritmo_states',account.token,{user_id:account.id,data:account.state})).ok);
     assert.ok((await request('/rest/v1/meu_ritmo_public_profiles',account.token,{
@@ -111,17 +112,27 @@ for (const owner of accounts) {
     assert.equal(result.data.services.length,1);
     for (const field of ['clients','appts','expenses','user_id','pixKey']) assert.ok(!(field in result.data));
     assert.ok(!('materialCost' in result.data.services[0]));
+    assert.equal(result.data.services[0].id,1);
+    assert.equal(result.data.services[0].autoConfirm,false);
+    assert.equal(result.data.services[0].category,'Cuidados');
+    assert.equal(result.data.services[0].description,'Descrição teste QA');
+    assert.equal(result.data.services[0].priority,'high');
+    assert.equal(result.data.services[0].priceFrom,true);
   });
   await check('public availability returns a bookable slot',async () => {
     const result = await request('/rest/v1/rpc/meu_ritmo_public_slots',key,{...publicId,p_service_id:1,p_day:tomorrow});
     assert.ok(result.ok);
     assert.ok(result.data.length>0);
     time=result.data[0];
+    const invalid = await request('/rest/v1/rpc/meu_ritmo_public_slots',key,{...publicId,p_service_id:2,p_day:tomorrow});
+    assert.ok(invalid.ok);
+    assert.deepEqual(invalid.data,[]);
   });
   await check('concurrent anonymous reservations yield one success and correct owner linkage',async () => {
     const body={...publicId,p_service_id:1,p_day:tomorrow,p_time:time,p_name:'Cliente fictício QA',p_phone:'31999990000'};
     const results=await Promise.all([request('/rest/v1/rpc/meu_ritmo_public_book',key,body),request('/rest/v1/rpc/meu_ritmo_public_book',key,body)]);
     assert.equal(results.filter(r=>r.ok).length,1);
+    assert.equal(results.find(r=>r.ok).data.confirmed,false);
     assert.equal(results.filter(r=>!r.ok).length,1);
     assert.match(results.find(r=>!r.ok).data.message,/horário/);
     const own=await request('/rest/v1/meu_ritmo_states?select=data',owner.token);

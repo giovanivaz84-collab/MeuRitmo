@@ -2,7 +2,21 @@
 (function(root){
  'use strict';
  const copy=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
- const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ // JSON object order is not significant; array order still is.
+ function equal(a,b){
+  if(a===b)return true;
+  if(Array.isArray(a)||Array.isArray(b))return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>equal(v,b[i]));
+  if(!object(a)||!object(b))return false;
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length&&keys.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&equal(a[k],b[k]));
+ }
+ const digits=value=>String(value||'').replace(/\D/g,'');
+ function businessComplete(cfg={}){
+  const a=cfg.address||{};
+  return !!String(cfg.business||'').trim()&&[10,11].includes(digits(cfg.contactPhone).length)
+   &&['cep','street','number','district','city','state'].every(k=>String(a[k]||'').trim())
+   &&digits(a.cep).length===8&&/^[A-Z]{2}$/.test(String(a.state||'').trim().toUpperCase());
+ }
  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
  function reconcile(base,local,remote,path=''){
   if(equal(local,base))return {value:copy(remote),conflicts:[]};
@@ -47,7 +61,8 @@
  }
  function grantCustomerCredit(db,appt,amount,date){
   const client=linkedClient(db,appt);
-  if(!client||!['cancelled','missed'].includes(appt.status)||db.advanceResolutions[appt.id]||!cents(amount))return false;
+  if(!client||!['cancelled','missed'].includes(appt.status)||db.advanceResolutions?.[appt.id]||!cents(amount))return false;
+  db.advanceResolutions ||= {};
   client.credit=(cents(client.credit)+cents(amount))/100;
   db.advanceResolutions[appt.id]={type:'credit',amount:cents(amount)/100,date};
   return true;
@@ -61,6 +76,6 @@
   const sum=items=>items.reduce((total,p)=>total+cents(p.amount),0)/100;
   return {received:sum(received),pending:sum(pending),unknown:sum(unknown)};
  }
- const api={blocksAppointment,customerReceipts,copy,reconcile,rawPayments,cashEntries,refundExpense,creditBalance,appliedCredit,availableCredit,applyCustomerCredit,grantCustomerCredit};
+ const api={equal,businessComplete,blocksAppointment,customerReceipts,copy,reconcile,rawPayments,cashEntries,refundExpense,creditBalance,appliedCredit,availableCredit,applyCustomerCredit,grantCustomerCredit};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.MR_CORE=api;
 })(typeof window==='object'?window:this);
