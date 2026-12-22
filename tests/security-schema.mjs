@@ -13,11 +13,11 @@ const newBook="where regexp_replace(coalesce(v->>'phone',''),'[^0-9]','','g') = 
 const oldCatalog="and coalesce((v->>'dur')::integer,0) between 15 and 240;";
 const newCatalog="and coalesce((v->>'dur')::integer,0) between 15 and 240\n      and coalesce((v->>'dur')::integer,0) % 15 = 0;";
 let passed=0;
-for(const mode of ['fresh','upgrade','newer-definition']){
+for(const mode of ['fresh','legacy-qa-upgrade','december-upgrade']){
  const db=new PGlite();
  const check=async(name,run)=>{await run();console.log(`PASS ${++passed}: ${mode}: ${name}`);};
  try{
-  await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);
+  await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key);
    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
    grant usage on schema auth to anon,authenticated;`);
   await check('schema installs on a fresh database or upgrades the frozen 0.10.25 baseline',async()=>{
@@ -26,20 +26,21 @@ for(const mode of ['fresh','upgrade','newer-definition']){
     await db.exec(read('./fixtures/schema-0.10.25.sql'));
     await db.exec('grant delete,truncate,references,trigger on public.meu_ritmo_states,public.meu_ritmo_public_profiles to authenticated');
     await db.exec(read('../supabase/migrations/20261107033933_security_hardening.sql'));
+    if(mode==='december-upgrade'){
+     await db.exec(read('../supabase/migrations/20261212142335_public_page_professional_catalog.sql'));
+     await db.exec(read('../supabase/migrations/20261212153808_manual_confirmation_public_bookings.sql'));
+    }
 
    }
   });
   const definition=async signature=>(await db.query("select pg_get_functiondef(oid) def,proacl::text acl,proowner,prosecdef,provolatile,proconfig from pg_proc where oid=$1::regprocedure",[signature])).rows[0];
-  if(mode==='newer-definition'){
-   // Simulate a database with later booking rules and public service fields.
-   // The migration must not restore the old autoConfirm rule or drop newer fields.
-   const book=await definition(bookSig), catalog=await definition(catalogSig);
-   assert.ok(book.def.includes("confirmed:=coalesce((svc->>'autoConfirm')::boolean,false);"));
-   assert.ok(catalog.def.includes("'autoConfirm',coalesce((v->>'autoConfirm')::boolean,false)"));
-   await db.exec(book.def.replace("confirmed:=coalesce((svc->>'autoConfirm')::boolean,false);","confirmed:=false;"));
-   await db.exec(catalog.def.replace("'autoConfirm',coalesce((v->>'autoConfirm')::boolean,false)","'autoConfirm',false,'description',coalesce(v->>'description',''),'photo',v->>'photo'"));
+  if(mode==='december-upgrade'){
+   // These are the exact historical December migrations from the production ledger.
    const originalBook=await definition(bookSig),originalCatalog=await definition(catalogSig);
-   // Deliberate unexpected drift: must abort without touching booking.
+   assert.ok(originalBook.def.includes('confirmed:=false;'));
+   assert.ok(originalCatalog.def.includes("'autoConfirm',false,"));
+   assert.ok(originalCatalog.def.includes("'category'"));
+   // Deliberate unexpected drift: the migration must abort without touching booking.
    await db.exec(originalCatalog.def.replace(oldCatalog,"and coalesce((v->>'dur')::integer,0) between 16 and 240;"));
    await check('migration fails closed on unexpected function definition (no partial patch)',async()=>{
     await assert.rejects(db.exec(migration),{message:/predicado de duração do catálogo inesperado/});
@@ -48,6 +49,19 @@ for(const mode of ['fresh','upgrade','newer-definition']){
    });
    await db.exec(originalCatalog.def);
   }
+  if(mode==='fresh')await check('fresh schema reproduces observed production core table and function ACLs',async()=>{
+   const {rows:tables}=await db.query("select relname,relacl::text acl,relrowsecurity rls,relforcerowsecurity forced from pg_class c join pg_namespace n on n.oid=c.relnamespace where (n.nspname='public' and c.relname in ('meu_ritmo_states','meu_ritmo_public_profiles')) or (n.nspname='meuritmo_private' and c.relname='public_booking_rate') order by relname");
+   assert.deepEqual(tables.map(t=>({name:t.relname,acl:t.acl.slice(1,-1).split(',').sort(),rls:t.rls,forced:t.forced})),[
+    {name:'meu_ritmo_public_profiles',acl:['authenticated=arwm/postgres','postgres=arwdDxtm/postgres','service_role=arwdDxtm/postgres'],rls:true,forced:false},
+    {name:'meu_ritmo_states',acl:['authenticated=arwm/postgres','postgres=arwdDxtm/postgres','service_role=arwdDxtm/postgres'],rls:true,forced:false},
+    {name:'public_booking_rate',acl:['postgres=arwdDxtm/postgres'],rls:true,forced:false}]);
+   const {rows:functions}=await db.query("select proname,proacl::text acl from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='meuritmo_private' or (n.nspname='public' and p.proname like 'meu_ritmo_%') order by proname");
+   assert.deepEqual(functions.map(f=>({name:f.proname,acl:f.acl.slice(1,-1).split(',').sort()})),[
+    ...['meu_ritmo_public_book','meu_ritmo_public_catalog','meu_ritmo_public_slots'].map(name=>({name,acl:['anon=X/postgres','authenticated=X/postgres','postgres=X/postgres','service_role=X/postgres']})),
+    {name:'meu_ritmo_save_state',acl:['authenticated=X/postgres','postgres=X/postgres','service_role=X/postgres']},
+    ...['mr_slot_open','safe_logo_data'].map(name=>({name,acl:['postgres=X/postgres']}))]);
+   assert.equal((await db.query("select nspacl::text acl from pg_namespace where nspname='meuritmo_private'")).rows[0].acl,'{postgres=UC/postgres}');
+  });
   await check('migration preserves every other function line, owner, ACL and security attributes; running again is safe',async()=>{
    const beforeBook=await definition(bookSig),beforeCatalog=await definition(catalogSig);
    await db.exec(migration);
@@ -65,7 +79,7 @@ for(const mode of ['fresh','upgrade','newer-definition']){
    }
   });
   const date=(await db.query("select ((now() at time zone 'America/Sao_Paulo')::date+1)::text booking_day")).rows[0].booking_day;
-  const state={clients:[],appts:[],blocks:[],settings:{logoData:png+'" onerror="alert(1)'},services:[{id:1,name:'Serviço QA',online:true,autoConfirm:mode==='newer-definition',description:'Descrição fictícia QA',photo:'foto-ficticia.png',dur:30,price:50,availability:{mode:'custom',days:Array.from({length:7},()=>({start:'09:00',end:'18:00'}))}}]};
+  const state={clients:[],appts:[],blocks:[],settings:{logoData:png+'" onerror="alert(1)' ,publicCover:png,publicDescription:'Descrição do estúdio QA',publicPalette:'purple',publicCategories:['Categoria inexistente','Cuidado QA']},services:[{id:1,name:'Serviço QA',online:true,autoConfirm:mode!=='legacy-qa-upgrade',publicCategory:'Cuidado QA',publicDescription:'Descrição fictícia QA',publicPhoto:png,publicPriority:'high',publicPriceFrom:true,dur:30,price:50,availability:{mode:'custom',days:Array.from({length:7},()=>({start:'09:00',end:'18:00'}))}}]};
   for(const [id,slug] of [[first,'agenda-1111111111111111'],[second,'agenda-2222222222222222']]){
    await db.exec(`insert into auth.users values (${quote(id)});insert into public.meu_ritmo_states(user_id,data) values (${quote(id)},${quote(JSON.stringify(state))}::jsonb);insert into public.meu_ritmo_public_profiles(user_id,public_id,published) values (${quote(id)},${quote(slug)},true)`);
   }
@@ -95,16 +109,23 @@ for(const mode of ['fresh','upgrade','newer-definition']){
    await assert.rejects(book('13:00',slug),{code:'P0001',message:/Limite de agendamentos/});
    assert.equal((await db.query("select public.meu_ritmo_public_book($1,1,$2::date,'13:00','Cliente distinto QA','31988880000') result",[slug,date])).rows[0].result.ok,true);
   });
-  if(mode==='newer-definition')await check('newer catalog keeps extra public fields and forces manual confirmation',async()=>{
+  if(mode!=='legacy-qa-upgrade')await check('newer catalog keeps extra public fields and forces manual confirmation',async()=>{
    const result=(await db.query("select public.meu_ritmo_public_catalog('agenda-1111111111111111') result")).rows[0].result;
    assert.equal(result.services[0].autoConfirm,false);
    assert.equal(result.services[0].description,'Descrição fictícia QA');
-   assert.equal(result.services[0].photo,'foto-ficticia.png');
+   assert.equal(result.services[0].photo,png);
+   assert.equal(result.services[0].category,'Cuidado QA');
+   assert.equal(result.services[0].priority,'high');
+   assert.equal(result.services[0].priceFrom,true);
+   assert.equal(result.cover,png);
+   assert.equal(result.description,'Descrição do estúdio QA');
+   assert.equal(result.palette,'purple');
+   assert.deepEqual(result.categories,['Cuidado QA']);
   });
   await check('normal public reservation succeeds and an occupied slot is rejected',async()=>{
    const result=(await book('09:00')).rows[0].result;
    assert.equal(result.ok,true);
-   if(mode==='newer-definition')assert.equal(result.confirmed,false);
+   if(mode!=='legacy-qa-upgrade')assert.equal(result.confirmed,false);
    await assert.rejects(book('09:00'),{code:'P0001'});
   });
   await check('clients cannot read or edit counters and dangerous table grants are absent',async()=>{

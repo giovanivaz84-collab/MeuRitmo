@@ -19,8 +19,9 @@ Aplicativo web de agenda, clientes, serviços e finanças para profissionais ind
 
 ## Estrutura
 
-- `index.html`, `mr-core.js` e `mr-security.js` — painel, regras e validação segura de imagens.
-- `agenda/index.html` — página de agendamento público.
+- `index.html`, `mr-app.js`, `mr-core.js` e `mr-security.js` — painel, regras e validação segura de imagens.
+- `agenda/index.html` e `mr-public-page.js` — catálogo profissional e agenda pública, com confirmação manual.
+- `manifest.webmanifest` e ícones em `assets/` — instalação PWA.
 - `assets/` — recursos visuais.
 - `db/schema.sql` — estrutura recuperada do banco em uso, preparada para inicializar um projeto vazio.
 - `vercel.json` — redirecionamento interno das URLs de agenda.
@@ -49,3 +50,8 @@ pública em um Supabase vazio. Os resultados e bloqueios desta correção estão
 ## Proteções adicionais
 
 Consulte [VALIDACAO_SEGURANCA.md](VALIDACAO_SEGURANCA.md) para os testes de logo, cabeçalhos, limite de reservas, migração e rollback. O esquema inicial inclui essas proteções; bancos existentes usam a migração específica. A aplicação na produção permanece separada da homologação.
+
+
+## Reconciliação de versões
+
+Consulte [RECONCILIACAO_VERSOES_2026-12-22.md](RECONCILIACAO_VERSOES_2026-12-22.md) para a origem exata do frontend, o histórico de divergência e os cuidados na próxima publicação. O código base publicado em dezembro foi recuperado e as correções de auditoria transplantadas, preservando as funcionalidades. Não use o esquema inicial para alterar um banco já existente e não execute `db push` automático em QA/produção: os históricos de migração divergem. A publicação continua condicionada à homologação no QA.

@@ -15,14 +15,14 @@ const base=()=>({
  settings:{business:'QA fictício',preferredName:'QA',preferredNameAsked:true,closing:'18:00',cardTermDays:30,cardTermCustomized:false,pixType:'telefone',pixKey:'',contactPhone:'31999990000',address:{cep:'35450000',street:'Rua QA',number:'1',district:'Centro',city:'Itabirito',state:'MG',extra:''},logoData:'',publicPageId:slug}
 });
 const fakeConfig="window.MEURITMO_CONFIG={supabaseUrl:'https://qcanceyfwzezvsoimvlc.supabase.co',supabasePublishableKey:'mock-not-a-key'};";
-const paths={'/':'index.html',['/agenda/'+slug]:'agenda/index.html','/recovery.html':'recovery.html','/recovery.js':'recovery.js','/mr-core.js':'mr-core.js','/mr-security.js':'mr-security.js'};
+const paths={'/':'index.html',['/agenda/'+slug]:'agenda/index.html','/recovery.html':'recovery.html','/recovery.js':'recovery.js','/mr-core.js':'mr-core.js','/mr-security.js':'mr-security.js','/mr-app.js':'mr-app.js','/mr-public-page.js':'mr-public-page.js','/manifest.webmanifest':'manifest.webmanifest'};
 let browser;
 const origin='https://meuritmo-qa.example.invalid';
 before(async()=>{
  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox','--disable-gpu']});
 });
 after(async()=>{if(browser)await browser.close();});
-async function mockContext({timezoneId='America/Sao_Paulo',authenticated=true,recoverySession=false}={}){
+async function mockContext({timezoneId='America/Sao_Paulo',authenticated=true,recoverySession=false,bookError=true,slotLimited=false}={}){
  let state=base(),revision=1,failSave=false,loggedIn=authenticated;
  const calls=[];
  const context=await browser.newContext({timezoneId});
@@ -34,7 +34,7 @@ async function mockContext({timezoneId='America/Sao_Paulo',authenticated=true,re
   const file=paths[pathname];
   if(!file)return route.fulfill({status:404,body:''});
   const csp=JSON.parse(fs.readFileSync(path.join(root,'vercel.json'),'utf8')).headers.flatMap(x=>x.headers||[]).find(x=>x.key==='Content-Security-Policy');
-  return route.fulfill({contentType:file.endsWith('.js')?'application/javascript':'text/html; charset=utf-8',headers:csp?{[csp.key]:csp.value}:{},body:fs.readFileSync(path.join(root,file))});
+  return route.fulfill({contentType:file.endsWith('.js')?'application/javascript':file.endsWith('.webmanifest')?'application/manifest+json':'text/html; charset=utf-8',headers:csp?{[csp.key]:csp.value}:{},body:fs.readFileSync(path.join(root,file))});
  });
  context.setDefaultTimeout(10000);
  await context.exposeBinding('__qaCall',async(_,{method,args})=>{
@@ -54,9 +54,9 @@ async function mockContext({timezoneId='America/Sao_Paulo',authenticated=true,re
    if(failSave)return {error:{message:'offline'}};
    state=structuredClone(args[0].new_data);revision+=1;return {data:revision,error:null};
   }
-  if(method==='meu_ritmo_public_catalog')return {data:{business:'QA fictício',address:base().settings.address,services:[{id:1,name:'Válido',dur:30,price:20},{id:2,name:'Inválido',dur:40,price:20}]},error:null};
-  if(method==='meu_ritmo_public_slots')return {data:['09:00','09:30'],error:null};
-  if(method==='meu_ritmo_public_book')return {error:{code:'PT429',message:'PRIVATE TECHNICAL STRING'}};
+  if(method==='meu_ritmo_public_catalog')return {data:{business:'QA fictício',address:base().settings.address,description:'Estúdio de teste',palette:'purple',categories:['Cuidados'],services:[{id:1,name:'Válido',dur:30,price:20,category:'Cuidados',description:'Detalhes do serviço de teste',priority:'high',priceFrom:true},{id:2,name:'Inválido',dur:40,price:20}]},error:null};
+  if(method==='meu_ritmo_public_slots')return slotLimited?{error:{code:'PT429',message:'PRIVATE TECHNICAL STRING'}}:{data:['09:00','09:30'],error:null};
+  if(method==='meu_ritmo_public_book')return bookError?{error:{code:'PT429',message:'PRIVATE TECHNICAL STRING'}}:{data:{ok:true,confirmed:false},error:null};
   throw Error('Unexpected mock call '+method);
  });
  await context.addInitScript(()=>{
@@ -141,8 +141,10 @@ test('public agenda hides invalid durations, uses São Paulo calendar, toggles a
   const page=await context.newPage();
   await page.clock.setFixedTime(new Date('2026-12-22T01:05:00Z')); // São Paulo: Dec 21
   await page.goto(origin+'/agenda/'+slug);
-  await page.locator('[data-service="1"]').click();
   assert.equal(await page.locator('[data-service="2"]').count(),0);
+  await page.locator('[data-service="1"]').click();
+  await page.locator('#chooseDetail').click();
+  await page.waitForFunction(()=>document.querySelectorAll('[data-day]').length===14);
   assert.equal(await page.locator('[data-day]').count(),14);
   assert.equal(await page.locator('[data-day]').first().getAttribute('data-day'),'2026-12-21');
   await page.locator('[data-day]').first().click();
@@ -152,9 +154,110 @@ test('public agenda hides invalid durations, uses São Paulo calendar, toggles a
   await page.locator('#name').fill('Fictício');await page.locator('#phone').fill('31999990000');
   await page.locator('#submit').click();
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Muitas solicitações'));
-  assert.equal(calls.filter(x=>x.method==='meu_ritmo_public_slots').length,1);
+  // 14 availability checks when selecting a service and 1 when selecting a day; PT429 must not add another.
+  assert.equal(calls.filter(x=>x.method==='meu_ritmo_public_slots').length,15);
   assert.equal(calls.filter(x=>x.method==='meu_ritmo_public_book').length,1);
   assert(!await page.locator('#status').textContent().then(s=>s.includes('PRIVATE')));
+ }finally{await context.close();}
+});
+test('manual confirmation and professional catalogue details remain intact, including +55 phone normalization',async()=>{
+ const {context,calls}=await mockContext({bookError:false});
+ try{
+  const page=await context.newPage();await page.goto(origin+'/agenda/'+slug);
+  await page.locator('[data-service="1"]').waitFor();
+  assert.match(await page.locator('#business').textContent(),/Estúdio de teste/);
+  assert.match(await page.locator('details[data-category="Cuidados"]').textContent(),/A partir de/);
+  await page.locator('[data-service="1"]').click();
+  assert.match(await page.locator('#serviceDetail').textContent(),/Detalhes do serviço de teste/);
+  await page.locator('#chooseDetail').click();
+  await page.waitForFunction(()=>document.querySelectorAll('[data-day]').length===14);
+  await page.locator('[data-day]').first().click();await page.locator('[data-time]').first().click();
+  await page.locator('#name').fill('Fictício');await page.locator('#phone').fill('+55 (31) 99999-0000');
+  await page.locator('#submit').click();
+  await page.locator('#thanks').waitFor({state:'visible'});
+  assert.match(await page.locator('#thanks').textContent(),/Seu horário ainda não foi confirmado/);
+  assert.equal(calls.find(x=>x.method==='meu_ritmo_public_book').args[0].p_phone,'31999990000');
+ }finally{await context.close();}
+});
+test('availability scan stops sending new slot queries after throttling',async()=>{
+ const {context,calls}=await mockContext({slotLimited:true});
+ try{
+  const page=await context.newPage();await page.goto(origin+'/agenda/'+slug);
+  await page.locator('[data-service="1"]').click();await page.locator('#chooseDetail').click();
+  await page.locator('#retryDays').waitFor({state:'visible'});
+  assert.match(await page.locator('#days').textContent(),/Muitas solicitações/);
+  assert(!await page.locator('#days').textContent().then(s=>s.includes('PRIVATE')));
+  assert(calls.filter(x=>x.method==='meu_ritmo_public_slots').length<=4);
+ }finally{await context.close();}
+});
+test('panel service validation, saved manual confirmation, Tutorial navigation and PWA manifest',async()=>{
+ const {context,calls}=await mockContext();
+ try{
+  const page=await openApp(context);
+  await page.locator('.hamb').click();await page.locator('[data-tab="servicos"]').click();
+  await page.locator('[data-act="serviceNew"]').click();
+  assert.match(await page.locator('#frmService').textContent(),/aguardam sua confirmação/);
+  assert.equal(await page.locator('#svcConfirm').count(),0);
+  const durations=await page.locator('#svcDur option').evaluateAll(els=>els.map(el=>Number(el.value)));
+  assert.deepEqual(durations,Array.from({length:16},(_,i)=>(i+1)*15));
+  await page.locator('#svcName').fill('Interno QA');await page.locator('#svcPrice').fill('20');
+  await page.locator('#svcVisibility').selectOption('internal');
+  await page.locator('input[name="available_1"]').check();
+  await page.locator('#svcDur').evaluate(el=>{el.add(new Option('20 min','20'));el.value='20';});
+  await page.locator('#frmService button[type="submit"]').click();
+  assert.match(await page.locator('.svc-error').textContent(),/intervalos de 15 minutos/);
+  assert.equal(calls.filter(x=>x.method==='meu_ritmo_save_state').length,0);
+  await page.locator('#svcDur').selectOption('105');
+  await page.locator('#frmService button[type="submit"]').click();
+  await page.waitForFunction(()=>document.querySelector('#mrSyncStatus').textContent==='Dados sincronizados');
+  const saved=calls.find(x=>x.method==='meu_ritmo_save_state').args[0].new_data.services[0];
+  assert.equal(saved.dur,105);assert.equal(saved.autoConfirm,false);
+  await page.locator('.hamb').click();
+  assert.match(await page.locator('[data-tab="treinamentos"]').textContent(),/Tutorial/);
+  await page.locator('[data-tab="treinamentos"]').click();
+  await page.locator('#mrTrainingTitle').waitFor({state:'visible'});
+  assert.equal(await page.locator('#mrTrainingTitle').textContent(),'Tutorial');
+  assert.equal(await page.locator('link[rel="manifest"]').getAttribute('href'),'/manifest.webmanifest');
+  const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.webmanifest'),'utf8'));
+  assert.equal(manifest.display,'standalone');assert.equal(manifest.start_url,'/');
+  for(const icon of manifest.icons)assert(fs.existsSync(path.join(root,icon.src)));
+ }finally{await context.close();}
+});
+test('preserves assisted WhatsApp setting and financial history period/type filtering',async()=>{
+ const {context,calls,setRemote}=await mockContext();
+ try{
+  const data=base();
+  data.expenses=[
+   {id:1,label:'Pago em dezembro',amount:70,costType:'fixo',dueDate:'2026-11-22',paid:true,payments:[{amount:70,method:'pix',date:'2026-12-20'}]},
+   {id:2,label:'Pendente em dezembro',amount:50,costType:'fixo',dueDate:'2026-12-21',paid:false,payments:[]},
+   {id:3,label:'Vencimento futuro',amount:80,costType:'fixo',dueDate:'2026-12-23',paid:false,payments:[]},
+   {id:4,label:'Pago em novembro',amount:40,costType:'fixo',dueDate:'2026-11-21',paid:true,payments:[{amount:40,method:'pix',date:'2026-11-21'}]}
+  ];
+  setRemote(data);
+  const page=await context.newPage();await page.clock.setFixedTime(new Date('2026-12-22T15:00:00Z'));await page.goto(origin+'/');
+  await page.waitForFunction(()=>!!window.MR_BOOT&&typeof window.MR_CAN_INSTALL_REMOTE==='function');
+  await page.locator('.hamb').click();await page.locator('[data-tab="negocio"]').click();
+  assert.match(await page.locator('#frmCommunicationSettings').textContent(),/não um disparo automático/);
+  assert.equal(await page.locator('#frmCommunicationSettings textarea').count(),3);
+  await page.locator('#mrPresenceLead').selectOption('60');
+  await page.locator('#mrMsg-presence').fill('Olá {nome}, confirma sua presença?');
+  await page.locator('#frmCommunicationSettings button[type="submit"]').click();
+  await page.waitForFunction(()=>document.querySelector('#mrSyncStatus').textContent==='Dados sincronizados');
+  const saved=calls.find(x=>x.method==='meu_ritmo_save_state').args[0].new_data.settings.whatsappMessages;
+  assert.equal(saved.leadMinutes,60);assert.equal(saved.presence,'Olá {nome}, confirma sua presença?');
+  await page.locator('.hamb').click();await page.locator('[data-tab="dinheiro"]').click();
+  await page.locator('[data-act="finHistory"]').click();
+  await page.locator('[data-act="finPeriod:mes"]').click();
+  await page.locator('[data-act="finHistoryType:pago"]').click();
+  let list=await page.locator('#finHistoryList').textContent();
+  assert.match(list,/Pago em dezembro/);assert.doesNotMatch(list,/Pago em novembro|Pendente em dezembro|Vencimento futuro/);
+  await page.locator('[data-act="finHistoryType:pagar"]').click();
+  list=await page.locator('#finHistoryList').textContent();
+  assert.match(list,/Pendente em dezembro/);assert.doesNotMatch(list,/Pago em dezembro|Pago em novembro|Vencimento futuro/);
+  await page.locator('[data-act="finHistoryType:pago"]').click();
+  await page.locator('[data-act="finPrev"]').click();
+  list=await page.locator('#finHistoryList').textContent();
+  assert.match(list,/Pago em novembro/);assert.doesNotMatch(list,/Pago em dezembro/);
  }finally{await context.close();}
 });
 test('registration rejects short and whitespace passwords; recovery code waits for validation and enforces 8 characters',async()=>{

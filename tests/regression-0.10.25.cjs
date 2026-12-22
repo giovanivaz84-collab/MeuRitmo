@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const core=require('../mr-core.js'),source=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+const core=require('../mr-core.js'),source=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8')+'\n'+fs.readFileSync(require('node:path').join(__dirname,'../mr-app.js'),'utf8');
 const makeDB=()=>({settings:{cardTermDays:30},appts:[],extras:[],expenses:[],clients:[],services:[],finRecurring:[],finAudit:[],proposals:[],advanceResolutions:{}});
 function finance(){
  const c={window:{MR_CORE:core},db:makeDB(),today:'2026-11-05',day:()=>c.today,uiState:{},id:(()=>{let n=1;return()=>++n})(),add:(a,f)=>a.reduce((n,x)=>n+f(x),0),iso:d=>d.toISOString().slice(0,10),safe:String,money:String,onlyDigits:s=>s.replace(/\D/g,''),sameName:(a,b)=>a===b,ensureClientRef:()=>null,warning:'',finNotice:'',finSaleKind:'rapida',finSaleCost:false,finDetailRef:null,finCategory:'',finForm:'',finClean:x=>String(x??'').trim(),finRound:n=>Math.round(Number(n)*100)/100,finDateShort:String,resDate:d=>new Date(d+'T12:00:00Z'),resISO:d=>d.toISOString().slice(0,10)};
@@ -25,7 +25,7 @@ test('sync: PT409 same field stops promptly, preserves draft and remote',async()
 test('sync: network error keeps pending edits for retry',async()=>{const c=syncContext(async()=>({error:{message:'offline'}}));await c.sendUpdates();assert.equal(c.halted,true);assert.deepEqual(c.kept,c.pending);assert.equal(c.pending.settings.name,'Local');});
 test('sync: edit queued while save is in flight is saved afterwards',async()=>{let n=0;const c=syncContext(async c=>{n++;if(n===1)c.pending={settings:{name:'Later',term:30}};return {data:n+1}});await c.sendUpdates();assert.equal(n,2);assert.equal(c.pending,null);assert.equal(c.baseState.settings.name,'Later');});
 test('sync: profile publication failure does not halt a successful private save',async()=>{const c=syncContext(async()=>({data:2}));c.syncProfile=async()=>{throw Error('profile unavailable')};await c.sendUpdates();assert.equal(c.halted,false);assert.equal(c.pending,null);assert.match(c.status,/Dados salvos/);});
-test('public slot reload preserves failure and user input',()=>{const p=fs.readFileSync(require('node:path').join(__dirname,'../agenda/index.html'),'utf8');assert.match(p,/if\(!preserveStatus\)status\(''\)/);assert.match(p,/await loadSlots\(selectedDay,true\)/);});
+test('public slot reload preserves failure and user input',()=>{const p=fs.readFileSync(require('node:path').join(__dirname,'../mr-public-page.js'),'utf8');assert.match(p,/if\(!preserveStatus\)status\(''\)/);assert.match(p,/await loadSlots\(selectedDay,true\)/);});
 
 test('customer credit: grant follows client ID, not shared name, and cannot repeat',()=>{
  const db=makeDB(),first={id:1,name:'Ana'},owner={id:2,name:'Ana',credit:0.1};
