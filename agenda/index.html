@@ -28,15 +28,34 @@ const target=[a.street,a.number,a.district,a.city,a.state,a.cep].filter(Boolean)
 $('business').innerHTML=`<div class="biz">${img}<div><div class="small">Agendamento online</div><h1>${escape(c.business)}</h1><div class="small">${escape(addressText(a))}</div>${target?`<a class="map" target="_blank" rel="noopener noreferrer" href="${map}">Como chegar · Google Maps</a>`:''}</div></div>`;}
 function pickService(s){service=s;selectedDay='';selectedTime='';renderServices();renderDays();show('daySection',true);show('timeSection',false);show('personalSection',false);status('');}
 function renderServices(){ $('services').innerHTML=catalog.services.map(s=>`<button type="button" class="svc ${service&&service.id===s.id?'on':''}" data-service="${Number(s.id)}" aria-pressed="${service&&service.id===s.id}"><b>${escape(s.name)}</b><small>${Number(s.dur)} min · ${money(s.price)}</small></button>`).join('');}
-const dateISO=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),n=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+n;};
-const dateHuman=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).replace(/\.$/,'');
-function renderDays(){const today=new Date();today.setHours(12,0,0,0);$('days').innerHTML=Array.from({length:14},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()+i);const iso=dateISO(d);return `<button type="button" class="day ${iso===selectedDay?'on':''}" data-day="${iso}">${escape(dateHuman(iso))}</button>`;}).join('');}
+const saoPauloCalendar=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'});
+const dateHuman=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pt-BR',{timeZone:'UTC',weekday:'short',day:'2-digit',month:'short'}).replace(/\.$/,'');
+function renderDays(){
+ const parts=Object.fromEntries(saoPauloCalendar.formatToParts(new Date()).map(p=>[p.type,p.value]));
+ // Use a UTC calendar anchor after reading the local date in São Paulo, not the device zone.
+ const start=Date.UTC(Number(parts.year),Number(parts.month)-1,Number(parts.day));
+ $('days').innerHTML=Array.from({length:14},(_,i)=>{
+  const iso=new Date(start+i*86400000).toISOString().slice(0,10);
+  return `<button type="button" class="day ${iso===selectedDay?'on':''}" data-day="${iso}" aria-pressed="${iso===selectedDay}">${escape(dateHuman(iso))}</button>`;
+ }).join('');
+}
+const requestLimited=err=>err?.code==='PT429'||err?.status===429||/muitas solicitações|limite de agendamentos/i.test(String(err?.message||''));
+function bookingErrorMessage(err){
+ const raw=String(err?.message||'');
+ if(/limite de agendamentos/i.test(raw))return 'Este telefone já atingiu o limite de agendamentos para hoje. Fale com o profissional.';
+ if(requestLimited(err))return 'Muitas solicitações. Aguarde alguns minutos antes de tentar novamente.';
+ if(/confira nome, telefone e horário/i.test(raw))return 'Confira seu nome, WhatsApp com DDD e horário escolhido.';
+ if(/horário não está disponível/i.test(raw))return 'Este horário já não está disponível. Consulte outro horário.';
+ if(/página indisponível|agenda temporariamente indisponível/i.test(raw))return 'A agenda está indisponível no momento. Fale com o profissional.';
+ if(/failed to fetch|networkerror|network request failed|load failed|offline/i.test(raw))return 'Verifique sua conexão e tente novamente.';
+ return 'Não foi possível concluir agora. Tente novamente mais tarde.';
+}
 async function loadSlots(date,preserveStatus=false){selectedDay=date;selectedTime='';show('timeSection',true);show('personalSection',false);renderDays();$('times').innerHTML='<p class="small">Consultando horários...</p>';if(!preserveStatus)status('');
  const serviceId=service.id;
  try {const {data,error}=await api.rpc('meu_ritmo_public_slots',{p_public_id:slug,p_service_id:serviceId,p_day:date});if(error)throw error;if(selectedDay!==date||!service||service.id!==serviceId)return;
- slots=Array.isArray(data)?data:[];$('times').innerHTML=slots.length?slots.map(t=>`<button type="button" class="slot" data-time="${escape(t)}">${escape(t)}</button>`).join(''):'<div class="empty" style="grid-column:1/-1">Sem horários livres neste dia. Escolha outra data.</div>';
- }catch(_){$('times').innerHTML='<div class="notice" style="grid-column:1/-1">Não foi possível consultar os horários. Escolha o dia novamente.</div>';}}
-function pickTime(t){if(!slots.includes(t))return;selectedTime=t;document.querySelectorAll('[data-time]').forEach(b=>b.classList.toggle('on',b.dataset.time===t));show('personalSection',true);
+ slots=Array.isArray(data)?data:[];$('times').innerHTML=slots.length?slots.map(t=>`<button type="button" class="slot" data-time="${escape(t)}" aria-pressed="false">${escape(t)}</button>`).join(''):'<div class="empty" style="grid-column:1/-1">Sem horários livres neste dia. Escolha outra data.</div>';
+ }catch(err){if(selectedDay!==date||!service||service.id!==serviceId)return;slots=[];$('times').innerHTML='<div class="notice" style="grid-column:1/-1">'+escape(requestLimited(err)?bookingErrorMessage(err):'Não foi possível consultar os horários. Escolha o dia novamente.')+'</div>';}}
+function pickTime(t){if(!slots.includes(t))return;selectedTime=t;document.querySelectorAll('[data-time]').forEach(b=>{const active=b.dataset.time===t;b.classList.toggle('on',active);b.setAttribute('aria-pressed',String(active));});show('personalSection',true);
  $('summary').textContent=`${service.name} · ${dateHuman(selectedDay)} às ${t} · ${money(service.price)}`;status('');}
 async function submit(e){e.preventDefault();if(busy||!service||!selectedDay||!selectedTime)return;const name=$('name').value.trim(),phone=$('phone').value.replace(/\D/g,'');
  if(name.length<2||name.length>60||![10,11].includes(phone.length)){status('Confira seu nome e o WhatsApp com DDD.');return;}
@@ -44,11 +63,11 @@ async function submit(e){e.preventDefault();if(busy||!service||!selectedDay||!se
  try{const {data,error}=await api.rpc('meu_ritmo_public_book',{p_public_id:slug,p_service_id:service.id,p_day:selectedDay,p_time:selectedTime,p_name:name,p_phone:phone});if(error)throw error;
  show('scheduler',false);show('thanks',true);$('thanks').innerHTML=`<div class="success"><h2>${data?.confirmed?'Agendamento confirmado!':'Solicitação enviada!'}</h2><p>${data?.confirmed?'Seu horário está confirmado.':'O profissional irá confirmar ou recusar seu pedido.'}</p><p><b>${escape(service.name)}</b> · ${escape(dateHuman(selectedDay))} às ${escape(selectedTime)}</p><p>${escape(addressText(catalog.address||{}))}</p></div><button type="button" class="primary" id="newBooking">Solicitar outro horário</button>`;
  $('newBooking').onclick=()=>location.reload();
- }catch(err){status(err?.message?.includes('horário')?'Este horário já não está disponível. Consulte outro horário.':'Não foi possível concluir: '+String(err?.message||'tente novamente'));await loadSlots(selectedDay,true);}
+ }catch(err){status(bookingErrorMessage(err));if(!requestLimited(err))await loadSlots(selectedDay,true);}
  finally{busy=false;$('submit').disabled=false;}}
 async function init(){if(!/^agenda-[a-f0-9]{16}$/.test(slug)){invalid();return;}if(!SUPABASE_URL || !KEY){invalid('Configuração do Supabase ausente.');return;}if(!window.supabase?.createClient){invalid('Não foi possível carregar o agendamento. Verifique sua conexão.');return;}
 api=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-try{const {data,error}=await api.rpc('meu_ritmo_public_catalog',{p_public_id:slug});if(error||!data)throw error||Error('indisponível');catalog=data;renderBiz();
+try{const {data,error}=await api.rpc('meu_ritmo_public_catalog',{p_public_id:slug});if(error||!data)throw error||Error('indisponível');catalog={...data,services:(Array.isArray(data.services)?data.services:[]).filter(s=>Number.isInteger(Number(s.dur))&&Number(s.dur)>=15&&Number(s.dur)<=240&&Number(s.dur)%15===0)};renderBiz();
 if(!catalog.services?.length){$('business').insertAdjacentHTML('afterend','<section class="card"><p class="empty">Este profissional ainda não disponibilizou serviços para agendamento. Tente novamente mais tarde.</p></section>');return;}
 show('scheduler',true);renderServices();$('booking').addEventListener('submit',submit);
 $('services').addEventListener('click',e=>{const b=e.target.closest('[data-service]');if(b){const s=catalog.services.find(v=>v.id===Number(b.dataset.service));if(s)pickService(s);}});

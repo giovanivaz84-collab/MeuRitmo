@@ -2,7 +2,7 @@ import {PGlite} from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const first='11111111-1111-4111-8111-111111111111',second='22222222-2222-4222-8222-222222222222';
+const first='11111111-1111-4111-8111-111111111111',second='22222222-2222-4222-8222-222222222222',third='33333333-3333-4333-8333-333333333333';
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 const quote=x=>"'"+String(x).replaceAll("'","''")+"'";
 let passed=0;
@@ -19,6 +19,7 @@ for(const mode of ['fresh','upgrade']){
     await db.exec(read('./fixtures/schema-0.10.25.sql'));
     await db.exec('grant delete,truncate,references,trigger on public.meu_ritmo_states,public.meu_ritmo_public_profiles to authenticated');
     await db.exec(read('../supabase/migrations/20261107033933_security_hardening.sql'));
+    await db.exec(read('../supabase/migrations/20261222132132_audit_catalog_duration_phone.sql'));
    }
   });
   await check('private helper accepts PNG and rejects HTML, SVG and mismatched formats',async()=>{
@@ -32,10 +33,31 @@ for(const mode of ['fresh','upgrade']){
   for(const [id,slug] of [[first,'agenda-1111111111111111'],[second,'agenda-2222222222222222']]){
    await db.exec(`insert into auth.users values (${quote(id)});insert into public.meu_ritmo_states(user_id,data) values (${quote(id)},${quote(JSON.stringify(state))}::jsonb);insert into public.meu_ritmo_public_profiles(user_id,public_id,published) values (${quote(id)},${quote(slug)},true)`);
   }
+  // Only the extra fictitious booking fixture contains legacy masked phone records.
+  const thirdState={...state,services:[...state.services,
+   {...state.services[0],id:2,name:'20 min inválido',dur:20},
+   {...state.services[0],id:3,name:'40 min inválido',dur:40},
+   {...state.services[0],id:4,name:'15 min válido',dur:15},
+   {...state.services[0],id:5,name:'240 min válido',dur:240}],
+   appts:['09:00','10:00','11:00','12:00'].map((time,i)=>({id:i+100,date,time,dur:30,status:i%2?'request':'planned',phone:['(31) 99999-0000','31 99999 0000','31.99999.0000','31999990000'][i]}))};
+  await db.exec(`insert into auth.users values (${quote(third)});insert into public.meu_ritmo_states(user_id,data) values (${quote(third)},${quote(JSON.stringify(thirdState))}::jsonb);insert into public.meu_ritmo_public_profiles(user_id,public_id,published) values (${quote(third)},'agenda-3333333333333333',true)`);
   const book=(time,slug='agenda-1111111111111111')=>db.query('select public.meu_ritmo_public_book($1,1,$2::date,$3,\'Cliente QA\',\'31999990000\') result',[slug,date,time]);
   await db.exec('set role anon');
   await check('catalog never publishes an injected logo',async()=>{
    assert.equal((await db.query("select public.meu_ritmo_public_catalog('agenda-1111111111111111') result")).rows[0].result.logo,'');
+  });
+  await check('public duration grid includes only multiples of 15 and excludes invalid slots',async()=>{
+   const {services}=(await db.query("select public.meu_ritmo_public_catalog('agenda-3333333333333333') result")).rows[0].result;
+   assert.deepEqual(services.map(s=>s.dur).sort((a,b)=>a-b),[15,30,240]);
+   for(const id of [2,3]){
+    assert.deepEqual((await db.query("select public.meu_ritmo_public_slots('agenda-3333333333333333',$1,$2::date) slots",[id,date])).rows[0].slots,[]);
+   }
+   assert.ok((await db.query("select public.meu_ritmo_public_slots('agenda-3333333333333333',4,$1::date) slots",[date])).rows[0].slots.length>0);
+  });
+  await check('four active bookings with masked and unmasked legacy phones enforce the per-phone quota',async()=>{
+   const slug='agenda-3333333333333333';
+   await assert.rejects(book('13:00',slug),{code:'P0001',message:/Limite de agendamentos/});
+   assert.equal((await db.query("select public.meu_ritmo_public_book($1,1,$2::date,'13:00','Cliente distinto QA','31988880000') result",[slug,date])).rows[0].result.ok,true);
   });
   await check('normal public reservation succeeds and an occupied slot is rejected',async()=>{
    assert.equal((await book('09:00')).rows[0].result.ok,true);

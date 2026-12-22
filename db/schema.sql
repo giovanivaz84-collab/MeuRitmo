@@ -164,7 +164,7 @@ begin
     where value->>'id'=p_service_id::text limit 1;
   if not meuritmo_private.mr_slot_open(st,svc,p_day,minutes) then raise exception 'Este horário não está disponível. Escolha outro.'; end if;
   if (select count(*) from jsonb_array_elements(coalesce(st->'appts','[]'::jsonb)) t(v)
-      where v->>'phone'=clean_phone and v->>'date'=p_day::text and v->>'status' in ('request','planned')) >= 4
+      where regexp_replace(coalesce(v->>'phone',''),'[^0-9]','','g') = clean_phone and v->>'date'=p_day::text and v->>'status' in ('request','planned')) >= 4
   then raise exception 'Limite de agendamentos para este telefone neste dia. Fale com o profissional.'; end if;
   -- The state row is already locked, serializing this quota per business.
   delete from meuritmo_private.public_booking_rate as r where r.owner_id=booking.owner_id
@@ -221,7 +221,8 @@ begin
       'dur',v->'dur','autoConfirm',coalesce((v->>'autoConfirm')::boolean,false)) order by v->>'name'),'[]'::jsonb)
     into services from jsonb_array_elements(coalesce(st->'services','[]'::jsonb)) t(v)
     where coalesce((v->>'online')::boolean,false)=true and coalesce((v->>'archived')::boolean,false)=false
-      and coalesce((v->>'dur')::integer,0) between 15 and 240;
+      and coalesce((v->>'dur')::integer,0) between 15 and 240
+      and coalesce((v->>'dur')::integer,0) % 15 = 0;
   return jsonb_build_object('business',p.business_name,'phone',p.contact_phone,'address',p.address,
       'logo',meuritmo_private.safe_logo_data(st#>>'{settings,logoData}'),
       'services',services);
