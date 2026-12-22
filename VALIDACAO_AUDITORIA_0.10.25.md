@@ -18,12 +18,12 @@ Nenhuma migração, deploy ou alteração no banco de produção foi executada.
 10. Template de recuperação com ConfirmationURL visível como alternativa ao botão.
 11. Hashes CSP regenerados.
 
-A migração nova é supabase/migrations/20261222132132_audit_catalog_duration_phone.sql. Ela substitui somente as duas funções especificadas, preservando proprietários, permissões e regras. Nunca aplique db/schema.sql a um banco existente. A migração de 07/11 permanece intacta.
+A migração nova é supabase/migrations/20261222132132_audit_catalog_duration_phone.sql. Ela modifica apenas os dois predicados nas definições atualmente instaladas, preservando proprietários, permissões e todas as demais regras. Aborta a transação se a forma esperada não estiver presente. A auditoria de leitura confirmou que os predicados originais são idênticos no QA e na produção, porém as funções de produção têm catálogo ampliado e confirmação obrigatoriamente manual. O teste adicional cobre a definição mais nova simulada; a migração ainda não foi executada nos ambientes reais. Nunca aplique db/schema.sql a um banco existente. A migração de 07/11 permanece intacta.
 
 ## Validação executada
 
 - npm ci: passou.
-- npm test: 23/23 regressões, 16/16 verificações de esquema/RLS (Auth simulado), 4/4 testes de segurança de imagens, 24/24 testes SQL de segurança (banco vazio e atualização do esquema histórico), e hashes CSP passaram.
+- npm test: 23/23 regressões, 16/16 verificações de esquema/RLS (Auth simulado), 4/4 testes de segurança de imagens, 41/41 testes SQL de segurança (banco vazio, atualização do esquema histórico, definição mais nova simulada, preservação das demais linhas e atributos, idempotência e interrupção sem alteração parcial), e hashes CSP passaram.
 - Teste adicional de navegador Chromium: 6/6 passaram. As chamadas são interceptadas e simuladas; não chegam a qualquer projeto real. Inclui fechar/reabrir rascunho, sincronização manual, limpeza no logout, preservar conflitos, revisão sem download, duração inválida, fuso, acessibilidade, PT429 sem nova consulta, cadastro e recuperação, igualdade canônica e guarda de crédito.
 
 Repetição: npm ci; npm test. Com Playwright instalado separadamente (versão usada 1.62.1) e Chromium disponível: node --test tests/audit-frontend-browser.cjs (opcional CHROMIUM_PATH para apontar para o executável). O novo teste bloqueia todas as requisições externas e usa respostas fictícias.
@@ -32,7 +32,7 @@ Repetição: npm ci; npm test. Com Playwright instalado separadamente (versão u
 
 A homologação Supabase qcanceyfwzezvsoimvlc estava pausada e sua reativação foi solicitada antes da instrução adicional de auditoria exclusivamente de leitura. A nova migração não foi aplicada no QA nem em produção. Nenhum deploy foi feito. Portanto, os testes de integração do código alterado com o Auth/PostgREST do QA, inclusive recuperação PKCE real por e-mail, permanecem pendentes. Nenhum teste simulando Auth prova entrega de e-mail.
 
-Antes da publicação: revisar PR, confirmar ambiente QA, autorizar aplicar somente a nova migração nele e testar o código alterado com contas fictícias isoladas (não usar produção). Realizar backup completo e ensaio de restauração em ambiente separado de acordo com RECUPERACAO_COMPLETA.md. Confirmar cadastro de um participante externo e recuperação por e-mail. No painel do Supabase, em Authentication > Email Templates > Reset Password, atualizar manualmente com emails/recovery.html, primeiro no QA. Só depois de aceitação e aprovação explícita planejar a atualização do piloto (com backup e plano de retorno).
+Antes da publicação: revisar PR e reconciliar os HTMLs e recursos do deploy de produção, que diferem de main e QA. Não publicar diretamente este PR. Confirmar ambiente QA atualizado e autorizar aplicar somente a nova migração nele e testar o código alterado com contas fictícias isoladas (não usar produção). Realizar backup completo e ensaio de restauração em ambiente separado de acordo com RECUPERACAO_COMPLETA.md. Confirmar cadastro de um participante externo e recuperação por e-mail. No painel do Supabase, em Authentication > Email Templates > Reset Password, atualizar manualmente com emails/recovery.html, primeiro no QA. Só depois de aceitação e aprovação explícita planejar a atualização do piloto (com backup e plano de retorno).
 
 ## Recomendações para futura aprovação (não implementadas)
 

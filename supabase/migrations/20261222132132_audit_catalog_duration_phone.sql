@@ -1,90 +1,52 @@
 -- Correções pontuais da auditoria 0.10.25: telefone legado e grade de 15 minutos.
--- Preserva proprietários, ACLs, SECURITY DEFINER e demais regras das funções existentes.
+-- Bancos existentes podem possuir regras de negócio mais novas do que o schema.sql.
+-- Altera somente o predicado de cada função existente. CREATE OR REPLACE preserva
+-- proprietário e ACL; a definição atual preserva todas as demais regras e atributos.
+-- Se uma definição não corresponder à forma esperada, interrompe toda a migração.
 
 begin;
 
-CREATE OR REPLACE FUNCTION public.meu_ritmo_public_book(p_public_id text, p_service_id bigint, p_day date, p_time text, p_name text, p_phone text)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-<<booking>>
-declare owner_id uuid; st jsonb; svc jsonb; minutes integer; clean_phone text; clean_name text;
-  new_id bigint; client_id bigint; prior jsonb; confirmed boolean; client_value jsonb; recent_count bigint; hourly_count bigint;
+do $migration$
+declare
+  booking_def text;
+  catalog_def text;
+  old_booking constant text := $old$where v->>'phone'=clean_phone and v->>'date'=p_day::text and v->>'status' in ('request','planned')) >= 4$old$;
+  new_booking constant text := $new$where regexp_replace(coalesce(v->>'phone',''),'[^0-9]','','g') = clean_phone and v->>'date'=p_day::text and v->>'status' in ('request','planned')) >= 4$new$;
+  old_catalog constant text := $old$and coalesce((v->>'dur')::integer,0) between 15 and 240;$old$;
+  new_catalog constant text := $new$and coalesce((v->>'dur')::integer,0) between 15 and 240
+      and coalesce((v->>'dur')::integer,0) % 15 = 0;$new$;
+  old_count integer;
+  new_count integer;
 begin
-  if p_public_id is null or p_public_id !~ '^agenda-[a-f0-9]{16}$' then raise exception 'Página indisponível'; end if;
-  clean_phone:=regexp_replace(coalesce(p_phone,''),'[^0-9]','','g');clean_name:=btrim(coalesce(p_name,''));
-  if length(clean_name)<2 or length(clean_name)>60 or length(clean_phone) not in (10,11)
-    or p_time is null or p_time !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' then raise exception 'Confira nome, telefone e horário'; end if;
-  minutes:=split_part(p_time,':',1)::integer*60+split_part(p_time,':',2)::integer;
-  select user_id into owner_id from public.meu_ritmo_public_profiles where public_id=p_public_id and published=true;
-  if owner_id is null then raise exception 'Página indisponível'; end if;
-  select data into st from public.meu_ritmo_states where user_id=owner_id for update;
-  if st is null then raise exception 'Agenda temporariamente indisponível'; end if;
-  select value into svc from jsonb_array_elements(coalesce(st->'services','[]'::jsonb)) t(value)
-    where value->>'id'=p_service_id::text limit 1;
-  if not meuritmo_private.mr_slot_open(st,svc,p_day,minutes) then raise exception 'Este horário não está disponível. Escolha outro.'; end if;
-  if (select count(*) from jsonb_array_elements(coalesce(st->'appts','[]'::jsonb)) t(v)
-      where regexp_replace(coalesce(v->>'phone',''),'[^0-9]','','g') = clean_phone and v->>'date'=p_day::text and v->>'status' in ('request','planned')) >= 4
-  then raise exception 'Limite de agendamentos para este telefone neste dia. Fale com o profissional.'; end if;
-  -- The state row is already locked, serializing this quota per business.
-  delete from meuritmo_private.public_booking_rate as r where r.owner_id=booking.owner_id
-    and created_at < clock_timestamp()-interval '1 hour';
-  select count(*) filter (where r.created_at>=clock_timestamp()-interval '1 minute'), count(*)
-    into recent_count,hourly_count from meuritmo_private.public_booking_rate r where r.owner_id=booking.owner_id;
-  if recent_count>=12 or hourly_count>=60 then
-    raise sqlstate 'PT429' using message='Muitas solicitações de agendamento. Aguarde alguns minutos e tente novamente.';
-  end if;
-  insert into meuritmo_private.public_booking_rate(owner_id) values(owner_id);
-  select v into prior from jsonb_array_elements(coalesce(st->'clients','[]'::jsonb)) t(v)
-    where lower(btrim(v->>'name'))=lower(clean_name)
-      and regexp_replace(coalesce(v->>'phone',''),'[^0-9]','','g')=clean_phone limit 1;
-  new_id:=(extract(epoch from clock_timestamp())*1000)::bigint*1000 + floor(random()*1000)::bigint;
-  if prior is null then
-    client_id:=new_id;
-    client_value:=jsonb_build_object('id',client_id,'name',clean_name,'phone',clean_phone);
-    st:=jsonb_set(st,'{clients}',coalesce(st->'clients','[]'::jsonb)||jsonb_build_array(client_value),true);
-    new_id:=new_id+1;
-  else client_id:=(prior->>'id')::bigint; end if;
-  confirmed:=coalesce((svc->>'autoConfirm')::boolean,false);
-  st:=jsonb_set(st,'{appts}',coalesce(st->'appts','[]'::jsonb)||jsonb_build_array(
-     jsonb_build_object('id',new_id,'clientId',client_id,'client',clean_name,'phone',clean_phone,
-      'date',p_day::text,'time',p_time,'service',svc->>'name','serviceId',svc->'id',
-      'price',svc->'price','dur',svc->'dur','materialCost',svc->'materialCost',
-      'otherCost',coalesce(svc->'otherCost','0'::jsonb),'status',case when confirmed then 'planned' else 'request' end,
-      'paid',false,'source','client')
-    ),true);
-  update public.meu_ritmo_states set data=st,revision=revision+1,updated_at=now() where user_id=owner_id;
-  return jsonb_build_object('ok',true,'confirmed',confirmed,'service',svc->>'name',
-       'date',p_day::text,'time',p_time);
-end;
-$function$;
+  booking_def := pg_catalog.pg_get_functiondef(pg_catalog.to_regprocedure(
+    'public.meu_ritmo_public_book(text,bigint,date,text,text,text)'));
+  catalog_def := pg_catalog.pg_get_functiondef(pg_catalog.to_regprocedure(
+    'public.meu_ritmo_public_catalog(text)'));
 
-CREATE OR REPLACE FUNCTION public.meu_ritmo_public_catalog(p_public_id text)
- RETURNS jsonb
- LANGUAGE plpgsql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-declare p record; st jsonb; services jsonb;
-begin
-  if p_public_id is null or p_public_id !~ '^agenda-[a-f0-9]{16}$' then return null; end if;
-  select user_id,business_name,contact_phone,address from public.meu_ritmo_public_profiles
-    where public_id=p_public_id and published=true into p;
-  if not found then return null; end if;
-  select data into st from public.meu_ritmo_states where user_id=p.user_id;
-  if st is null then return null; end if;
-  select coalesce(jsonb_agg(jsonb_build_object('id',v->'id','name',v->>'name','price',v->'price',
-      'dur',v->'dur','autoConfirm',coalesce((v->>'autoConfirm')::boolean,false)) order by v->>'name'),'[]'::jsonb)
-    into services from jsonb_array_elements(coalesce(st->'services','[]'::jsonb)) t(v)
-    where coalesce((v->>'online')::boolean,false)=true and coalesce((v->>'archived')::boolean,false)=false
-      and coalesce((v->>'dur')::integer,0) between 15 and 240
-      and coalesce((v->>'dur')::integer,0) % 15 = 0;
-  return jsonb_build_object('business',p.business_name,'phone',p.contact_phone,'address',p.address,
-      'logo',meuritmo_private.safe_logo_data(st#>>'{settings,logoData}'),
-      'services',services);
+  if booking_def is null or catalog_def is null then
+    raise exception 'AUDIT_MIGRATION: funções públicas esperadas não encontradas';
+  end if;
+
+  old_count := (length(booking_def)-length(replace(booking_def,old_booking,'')))/length(old_booking);
+  new_count := (length(booking_def)-length(replace(booking_def,new_booking,'')))/length(new_booking);
+  if old_count=1 and new_count=0 then
+    booking_def := replace(booking_def,old_booking,new_booking);
+  elsif old_count<>0 or new_count<>1 then
+    raise exception 'AUDIT_MIGRATION: predicado de limite diário inesperado; revisar a definição que está instalada';
+  end if;
+
+  old_count := (length(catalog_def)-length(replace(catalog_def,old_catalog,'')))/length(old_catalog);
+  new_count := (length(catalog_def)-length(replace(catalog_def,new_catalog,'')))/length(new_catalog);
+  if old_count=1 and new_count=0 then
+    catalog_def := replace(catalog_def,old_catalog,new_catalog);
+  elsif old_count<>0 or new_count<>1 then
+    raise exception 'AUDIT_MIGRATION: predicado de duração do catálogo inesperado; revisar a definição que está instalada';
+  end if;
+
+  -- Executa ambas somente após validar a presença única de ambos os predicados.
+  execute booking_def;
+  execute catalog_def;
 end;
-$function$;
+$migration$;
 
 commit;

@@ -5,8 +5,15 @@ const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const first='11111111-1111-4111-8111-111111111111',second='22222222-2222-4222-8222-222222222222',third='33333333-3333-4333-8333-333333333333';
 const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 const quote=x=>"'"+String(x).replaceAll("'","''")+"'";
+const migration=read('../supabase/migrations/20261222132132_audit_catalog_duration_phone.sql');
+const bookSig='public.meu_ritmo_public_book(text,bigint,date,text,text,text)';
+const catalogSig='public.meu_ritmo_public_catalog(text)';
+const oldBook="where v->>'phone'=clean_phone and v->>'date'=p_day::text and v->>'status' in ('request','planned')) >= 4";
+const newBook="where regexp_replace(coalesce(v->>'phone',''),'[^0-9]','','g') = clean_phone and v->>'date'=p_day::text and v->>'status' in ('request','planned')) >= 4";
+const oldCatalog="and coalesce((v->>'dur')::integer,0) between 15 and 240;";
+const newCatalog="and coalesce((v->>'dur')::integer,0) between 15 and 240\n      and coalesce((v->>'dur')::integer,0) % 15 = 0;";
 let passed=0;
-for(const mode of ['fresh','upgrade']){
+for(const mode of ['fresh','upgrade','newer-definition']){
  const db=new PGlite();
  const check=async(name,run)=>{await run();console.log(`PASS ${++passed}: ${mode}: ${name}`);};
  try{
@@ -19,8 +26,37 @@ for(const mode of ['fresh','upgrade']){
     await db.exec(read('./fixtures/schema-0.10.25.sql'));
     await db.exec('grant delete,truncate,references,trigger on public.meu_ritmo_states,public.meu_ritmo_public_profiles to authenticated');
     await db.exec(read('../supabase/migrations/20261107033933_security_hardening.sql'));
-    await db.exec(read('../supabase/migrations/20261222132132_audit_catalog_duration_phone.sql'));
+
    }
+  });
+  const definition=async signature=>(await db.query("select pg_get_functiondef(oid) def,proacl::text acl,proowner,prosecdef,provolatile,proconfig from pg_proc where oid=$1::regprocedure",[signature])).rows[0];
+  if(mode==='newer-definition'){
+   // Simulate a database with later booking rules and public service fields.
+   // The migration must not restore the old autoConfirm rule or drop newer fields.
+   const book=await definition(bookSig), catalog=await definition(catalogSig);
+   assert.ok(book.def.includes("confirmed:=coalesce((svc->>'autoConfirm')::boolean,false);"));
+   assert.ok(catalog.def.includes("'autoConfirm',coalesce((v->>'autoConfirm')::boolean,false)"));
+   await db.exec(book.def.replace("confirmed:=coalesce((svc->>'autoConfirm')::boolean,false);","confirmed:=false;"));
+   await db.exec(catalog.def.replace("'autoConfirm',coalesce((v->>'autoConfirm')::boolean,false)","'autoConfirm',false,'description',coalesce(v->>'description',''),'photo',v->>'photo'"));
+   const originalBook=await definition(bookSig),originalCatalog=await definition(catalogSig);
+   // Deliberate unexpected drift: must abort without touching booking.
+   await db.exec(originalCatalog.def.replace(oldCatalog,"and coalesce((v->>'dur')::integer,0) between 16 and 240;"));
+   await check('migration fails closed on unexpected function definition (no partial patch)',async()=>{
+    await assert.rejects(db.exec(migration),{message:/predicado de duração do catálogo inesperado/});
+    await db.exec('rollback');
+    assert.deepEqual(await definition(bookSig),originalBook);
+   });
+   await db.exec(originalCatalog.def);
+  }
+  await check('migration preserves every other function line, owner, ACL and security attributes; running again is safe',async()=>{
+   const beforeBook=await definition(bookSig),beforeCatalog=await definition(catalogSig);
+   await db.exec(migration);
+   const afterBook=await definition(bookSig),afterCatalog=await definition(catalogSig);
+   assert.deepEqual(afterBook,{...beforeBook,def:beforeBook.def.replace(oldBook,newBook)});
+   assert.deepEqual(afterCatalog,{...beforeCatalog,def:beforeCatalog.def.replace(oldCatalog,newCatalog)});
+   await db.exec(migration);
+   assert.deepEqual(await definition(bookSig),afterBook);
+   assert.deepEqual(await definition(catalogSig),afterCatalog);
   });
   await check('private helper accepts PNG and rejects HTML, SVG and mismatched formats',async()=>{
    assert.equal((await db.query('select meuritmo_private.safe_logo_data($1) value',[png])).rows[0].value,png);
@@ -29,7 +65,7 @@ for(const mode of ['fresh','upgrade']){
    }
   });
   const date=(await db.query("select ((now() at time zone 'America/Sao_Paulo')::date+1)::text booking_day")).rows[0].booking_day;
-  const state={clients:[],appts:[],blocks:[],settings:{logoData:png+'" onerror="alert(1)'},services:[{id:1,name:'Serviço QA',online:true,dur:30,price:50,availability:{mode:'custom',days:Array.from({length:7},()=>({start:'09:00',end:'18:00'}))}}]};
+  const state={clients:[],appts:[],blocks:[],settings:{logoData:png+'" onerror="alert(1)'},services:[{id:1,name:'Serviço QA',online:true,autoConfirm:mode==='newer-definition',description:'Descrição fictícia QA',photo:'foto-ficticia.png',dur:30,price:50,availability:{mode:'custom',days:Array.from({length:7},()=>({start:'09:00',end:'18:00'}))}}]};
   for(const [id,slug] of [[first,'agenda-1111111111111111'],[second,'agenda-2222222222222222']]){
    await db.exec(`insert into auth.users values (${quote(id)});insert into public.meu_ritmo_states(user_id,data) values (${quote(id)},${quote(JSON.stringify(state))}::jsonb);insert into public.meu_ritmo_public_profiles(user_id,public_id,published) values (${quote(id)},${quote(slug)},true)`);
   }
@@ -59,8 +95,16 @@ for(const mode of ['fresh','upgrade']){
    await assert.rejects(book('13:00',slug),{code:'P0001',message:/Limite de agendamentos/});
    assert.equal((await db.query("select public.meu_ritmo_public_book($1,1,$2::date,'13:00','Cliente distinto QA','31988880000') result",[slug,date])).rows[0].result.ok,true);
   });
+  if(mode==='newer-definition')await check('newer catalog keeps extra public fields and forces manual confirmation',async()=>{
+   const result=(await db.query("select public.meu_ritmo_public_catalog('agenda-1111111111111111') result")).rows[0].result;
+   assert.equal(result.services[0].autoConfirm,false);
+   assert.equal(result.services[0].description,'Descrição fictícia QA');
+   assert.equal(result.services[0].photo,'foto-ficticia.png');
+  });
   await check('normal public reservation succeeds and an occupied slot is rejected',async()=>{
-   assert.equal((await book('09:00')).rows[0].result.ok,true);
+   const result=(await book('09:00')).rows[0].result;
+   assert.equal(result.ok,true);
+   if(mode==='newer-definition')assert.equal(result.confirmed,false);
    await assert.rejects(book('09:00'),{code:'P0001'});
   });
   await check('clients cannot read or edit counters and dangerous table grants are absent',async()=>{
